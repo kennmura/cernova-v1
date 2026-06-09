@@ -1,10 +1,11 @@
 {
-  "name": "cernova-frontend",
-  "version": "0.1.0",
+  "name": "cernova",
+  "version": "0.2.0",
   "private": true,
-  "description": "Cernova frontend V1 prototype",
+  "description": "Cernova static frontend with MVP backend API",
   "scripts": {
+    "start": "node server.js",
     "dev": "node server.js",
-    "build": "node --check app.js && node --check server.js"
+    "check": "node --check server.js && node --check js/app.js && node --check js/waitlist.js"
   }
 }

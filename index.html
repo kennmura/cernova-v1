@@ -1,18 +1,2000 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Cernova is a credibility-first talent discovery platform for overlooked students and finance professionals."
-    />
-    <meta name="theme-color" content="#17324d" />
-    <title>Cernova</title>
-    <link rel="stylesheet" href="/styles.css" />
-  </head>
-  <body>
-    <div id="app" aria-live="polite"></div>
-    <script src="/app.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cernova — Credibility-First Talent Discovery</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ==============================
+     NAVIGATION
+============================== -->
+<nav id="main-nav" class="nav nav-landing"></nav>
+
+<!-- ==============================
+     TOAST CONTAINER
+============================== -->
+<div id="toast-container"></div>
+
+<!-- ==============================
+     USER MENU MODAL
+============================== -->
+<div class="modal-overlay" id="user-menu-modal">
+  <div class="modal" style="max-width:320px">
+    <div class="modal-header">
+      <span style="font-size:16px;font-weight:800">Account</span>
+      <button class="modal-close" onclick="closeModal('user-menu-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn btn-ghost" style="justify-content:flex-start;color:var(--black)"
+          onclick="App.navigate(App.currentUser && App.currentUser.type === 'professional' ? 'professional-profile' : 'student-profile');closeModal('user-menu-modal')">
+          👤 View Profile
+        </button>
+        <div class="divider"></div>
+        <button class="btn btn-ghost" style="justify-content:flex-start;color:var(--red)"
+          onclick="App.logout();closeModal('user-menu-modal')">
+          → Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     WAITLIST MODAL
+============================== -->
+<div class="modal-overlay" id="waitlist-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:20px;font-weight:900;letter-spacing:-0.01em">Join the Waitlist</div>
+        <div style="font-size:13px;color:var(--slate);margin-top:2px">Boston finance · launching Fall 2025</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('waitlist-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="form-group">
+          <label class="form-label">I'm joining as a</label>
+          <div class="wl-type-row">
+            <button class="wl-type-btn selected" data-type="student" onclick="setWaitlistType('student')">
+              <span class="icon">🎓</span> Student
+            </button>
+            <button class="wl-type-btn" data-type="professional" onclick="setWaitlistType('professional')">
+              <span class="icon">💼</span> Professional
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input id="wl-name" class="form-input" type="text" placeholder="Kenshin Murakawa">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input id="wl-email" class="form-input" type="email" placeholder="you@brandeis.edu">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span id="wl-org-label">School</span> <span style="font-weight:400;text-transform:none;color:var(--slate)">(optional)</span></label>
+          <input id="wl-org" class="form-input" type="text" placeholder="Brandeis University">
+        </div>
+        <div class="form-group">
+          <label class="form-label"><span id="wl-interest-label">Career Interests</span> <span style="font-weight:400;text-transform:none;color:var(--slate)">(optional)</span></label>
+          <select id="wl-interest" class="form-select" multiple size="4" aria-label="Select one or more career areas">
+            <option>Investment Banking</option>
+            <option>Asset Management</option>
+            <option>Private Equity</option>
+            <option>Quant Finance</option>
+            <option>Sales & Trading</option>
+            <option>Wealth Management</option>
+            <option>Corporate Finance</option>
+          </select>
+        </div>
+        <button id="wl-submit" class="btn btn-primary" style="width:100%" onclick="submitWaitlist()">
+          Join Waitlist
+        </button>
+        <div class="wl-note">
+          ✅ Free for students and professionals. No cost to join.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     SIGN IN MODAL
+============================== -->
+<div class="modal-overlay" id="signin-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:20px;font-weight:900;letter-spacing:-0.01em">Sign In</div>
+        <div style="font-size:13px;color:var(--slate);margin-top:2px">Welcome back to Cernova</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('signin-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="form-group">
+          <label class="form-label">I'm signing in as a</label>
+          <div class="wl-type-row">
+            <button class="si-type-btn selected" data-type="student" onclick="setSigninType('student')">
+              <span class="icon">🎓</span> Student
+            </button>
+            <button class="si-type-btn" data-type="professional" onclick="setSigninType('professional')">
+              <span class="icon">💼</span> Professional
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input id="si-email" class="form-input" type="email" placeholder="you@brandeis.edu">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="si-password" class="form-input" type="password" placeholder="••••••••">
+        </div>
+        <button id="si-submit" class="btn btn-primary" style="width:100%" onclick="submitSignin()">
+          Sign In
+        </button>
+        <div style="text-align:center;font-size:13px;color:var(--slate)">
+          New here? <span style="color:var(--blue);font-weight:600;cursor:pointer" onclick="closeModal('signin-modal');openWaitlist()">Join the waitlist</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: LANDING
+============================== -->
+<div id="page-landing" class="page">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        Boston · Finance · Fall 2025
+      </div>
+      <div class="hero-title">PROVE YOUR<br><span class="highlight">ABILITY.</span></div>
+      <div class="hero-subtitle">Not your school name.</div>
+      <p class="hero-description">
+        Cernova is where overlooked students show real skills, build verified credibility,
+        and get discovered by finance professionals based on what they can do — not where they go.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg" onclick="openWaitlist('student')">
+          Join as a Student
+        </button>
+        <button class="btn btn-outline-white btn-lg" onclick="openWaitlist('professional')">
+          I'm a Professional
+        </button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">14<span>+</span></div>
+          <div class="hero-stat-label">Boston Schools</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">7</div>
+          <div class="hero-stat-label">Q-Score Paths</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">50</div>
+          <div class="hero-stat-label">Founding Professionals</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">0<span>$</span></div>
+          <div class="hero-stat-label">Free for Everyone</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Schools Scroll -->
+  <section class="schools-section" id="schools">
+    <div class="schools-label">Launching across Boston universities</div>
+    <div class="schools-scroll">
+      <div class="schools-track" id="schools-track">
+        <span class="school-pill"><span class="school-pill-dot"></span>Brandeis University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Boston University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Boston College</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Harvard University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>MIT</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Northeastern</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Tufts University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Bentley University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Babson College</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Wellesley College</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>UMass Boston</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Suffolk University</span>
+        <!-- Duplicate for seamless loop -->
+        <span class="school-pill"><span class="school-pill-dot"></span>Brandeis University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Boston University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Boston College</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Harvard University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>MIT</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Northeastern</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Tufts University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Bentley University</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Babson College</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Wellesley College</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>UMass Boston</span>
+        <span class="school-pill"><span class="school-pill-dot"></span>Suffolk University</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-section" id="how-it-works">
+    <div class="container">
+      <div class="section-label">How It Works</div>
+      <div class="section-title">BUILT FOR THOSE<br>WHO SHOW UP.</div>
+      <p class="section-desc">Three steps. No school prestige required.</p>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-icon">🎓</div>
+          <div class="step-num">01</div>
+          <h3>Build Your Verified Profile</h3>
+          <p>Upload your transcript, certifications, and projects. Your GPA and coursework get verified. Your Q-Score proves your finance knowledge objectively.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-icon">☕</div>
+          <div class="step-num">02</div>
+          <h3>Apply to Coffee Chats</h3>
+          <p>Browse real availability from Boston finance professionals — analysts, PMs, associates, MDs. Apply with a 300-character pitch. School stays hidden until after the chat.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-icon">🚀</div>
+          <div class="step-num">03</div>
+          <h3>Get Discovered</h3>
+          <p>Professionals save promising students to their Talent Watchlist, leave private notes, and refer you to others in their network. Earn opportunities through merit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <div class="section-label">Platform Features</div>
+      <div class="section-title">CREDIBILITY<br>BUILT IN.</div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-card-icon">🔬</div>
+          <h3>School-Blind Discovery</h3>
+          <p>Professionals review your Q-Score, verified GPA, projects, and reliability before they ever see your school name. Prestige doesn't open the door. You do.</p>
+        </div>
+        <div class="feature-card feature-card-accent">
+          <div class="feature-card-icon">📊</div>
+          <h3>Q-Score — Finance Knowledge, Measured</h3>
+          <p>Seven career-specific assessments: IB, Asset Management, PE, Quant, Wealth Management, Corporate Finance, and Sales & Trading. Retake weekly. Your improvement is tracked and shown.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon">✅</div>
+          <h3>Verified Everything</h3>
+          <p>AI scans your transcript to extract and verify GPA and coursework. Certifications get reviewed. Projects get AI-summarized for relevance and quality.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card-icon">⭐</div>
+          <h3>Reliability Score</h3>
+          <p>Showing up matters. Your reliability score tracks completed chats, no-shows, and late cancellations — giving professionals confidence you'll actually appear.</p>
+        </div>
+        <div class="feature-card feature-card-wide">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center">
+            <div>
+              <div class="feature-card-icon">🤝</div>
+              <h3>Professional Talent Scouting</h3>
+              <p>Professionals aren't just mentors — they're talent scouts. They save students to watchlists, write private notes, and refer promising students to others in their network. Warmer introductions than any cold LinkedIn message.</p>
+            </div>
+            <div style="background:#1A1A1A;border-radius:var(--radius-lg);padding:24px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:16px">Talent Watchlist</div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#252525;border-radius:10px">
+                  <div class="avatar avatar-sm" style="background:var(--blue-light);color:var(--blue)">ML</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--white)">Marcus L.</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,0.4)">IB Q-Score: 84 · Exceptional</div>
+                  </div>
+                  <div style="margin-left:auto" class="badge badge-blue">Saved</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#252525;border-radius:10px">
+                  <div class="avatar avatar-sm" style="background:#F0FFF4;color:var(--green)">PS</div>
+                  <div>
+                    <div style="font-size:13px;font-weight:700;color:var(--white)">Priya S.</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,0.4)">AM Q-Score: 91 · Top 10%</div>
+                  </div>
+                  <div style="margin-left:auto" class="badge badge-green">Top Pick</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="section-title">READY TO PROVE<br>YOURSELF?</div>
+      <p>Join the waitlist. Boston finance students and professionals launching this fall.</p>
+      <div class="cta-split">
+        <button class="btn btn-black btn-lg" onclick="openWaitlist('student')">
+          Apply as a Student
+        </button>
+        <button class="btn btn-outline-white btn-lg" onclick="openWaitlist('professional')">
+          Join as a Professional
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background:var(--black);padding:40px 24px;text-align:center">
+    <div style="font-family:var(--font-display);font-size:24px;color:var(--white);letter-spacing:0.04em;margin-bottom:12px">
+      CERN<span style="color:var(--blue)">O</span>VA
+    </div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.3)">
+      A credibility-first talent discovery platform. Starting in Boston. Built for the overlooked.
+    </p>
+  </footer>
+</div>
+
+<!-- ==============================
+     PAGE: SIGN UP / ONBOARDING
+============================== -->
+<div id="page-signup" class="page">
+  <div class="app-shell">
+    <div class="onboarding-page">
+      <div class="onboarding-card">
+        <div class="onboarding-top">
+          <div class="onboarding-top-logo">CERN<span>O</span>VA</div>
+          <div class="onboarding-top-title">Join Cernova</div>
+          <div class="onboarding-top-sub">Create your account to get started</div>
+        </div>
+        <div class="onboarding-body">
+          <div class="onboarding-step-indicator">
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+            <div class="step-dot"></div>
+          </div>
+
+          <!-- Step 1: Choose type -->
+          <div class="onboarding-step-pane" data-step="1">
+            <div class="onboarding-form-title">Who are you?</div>
+            <div class="onboarding-form-sub">Choose your account type to get started.</div>
+            <div class="user-type-select">
+              <div class="user-type-btn" data-type="student" onclick="App.setOnboardingType('student')">
+                <div class="icon">🎓</div>
+                <h3>Student</h3>
+                <p>Build your profile, earn Q-Scores, get discovered</p>
+              </div>
+              <div class="user-type-btn" data-type="professional" onclick="App.setOnboardingType('professional')">
+                <div class="icon">💼</div>
+                <h3>Professional</h3>
+                <p>Host coffee chats, discover talented students</p>
+              </div>
+            </div>
+            <div class="onboarding-nav">
+              <button class="btn btn-ghost btn-sm" onclick="App.navigate('landing')">← Back</button>
+              <button class="btn btn-primary btn-sm" onclick="if(App.onboardingType){nextOnboardingStep()}else{showToast('Please select account type')}">
+                Continue →
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: Basic info -->
+          <div class="onboarding-step-pane" data-step="2" style="display:none">
+            <div class="onboarding-form-title">Basic Information</div>
+            <div class="onboarding-form-sub">Tell us about yourself.</div>
+            <div class="onboarding-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-input" placeholder="Kenshin">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-input" placeholder="Murakawa">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">School / Work Email</label>
+                <input type="email" class="form-input" placeholder="you@brandeis.edu">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" placeholder="Min. 8 characters">
+              </div>
+            </div>
+            <div class="onboarding-nav" style="margin-top:20px">
+              <button class="btn btn-ghost btn-sm" onclick="prevOnboardingStep()">← Back</button>
+              <button class="btn btn-primary btn-sm" onclick="nextOnboardingStep()">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Role-specific background -->
+          <div class="onboarding-step-pane" data-step="3" style="display:none">
+            <div id="onboarding-step3-title" class="onboarding-form-title">Your Background</div>
+            <div id="onboarding-career-sub" class="onboarding-form-sub">Help professionals understand where you're headed.</div>
+            <div id="onboarding-student-fields" class="onboarding-form">
+              <div class="form-group">
+                <label class="form-label">Major</label>
+                <input id="student-major" type="text" class="form-input" placeholder="Economics / Computer Science">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Graduation Year</label>
+                <select id="student-grad-year" class="form-select">
+                  <option value="">Select year</option>
+                  <option>2025</option>
+                  <option>2026</option>
+                  <option>2027</option>
+                  <option>2028</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Career Interests</label>
+                <select id="student-careers" class="form-select" multiple size="5" aria-label="Select one or more career interests">
+                  <option>Investment Banking</option>
+                  <option>Asset Management</option>
+                  <option>Private Equity</option>
+                  <option>Quant Finance</option>
+                  <option>Sales & Trading</option>
+                  <option>Wealth Management</option>
+                  <option>Corporate Finance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Upload Transcript (optional)</label>
+                <div style="border:2px dashed var(--border);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer" onclick="showToast('Transcript upload ready in production build')">
+                  <div style="font-size:24px;margin-bottom:8px">📄</div>
+                  <div style="font-size:13px;color:var(--slate);font-weight:500">Drop PDF here or click to upload</div>
+                  <div style="font-size:11px;color:var(--slate);margin-top:4px">GPA and coursework will be AI-verified</div>
+                </div>
+              </div>
+            </div>
+            <div id="onboarding-professional-fields" class="onboarding-form" style="display:none">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Company</label>
+                  <input id="pro-company" type="text" class="form-input" placeholder="Wellington Management">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Title</label>
+                  <input id="pro-title" type="text" class="form-input" placeholder="Portfolio Analyst">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Career Areas You Can Help With</label>
+                <select id="professional-careers" class="form-select" multiple size="5" aria-label="Select one or more career areas you can help with">
+                  <option>Investment Banking</option>
+                  <option>Asset Management</option>
+                  <option>Private Equity</option>
+                  <option>Quant Finance</option>
+                  <option>Sales & Trading</option>
+                  <option>Wealth Management</option>
+                  <option>Corporate Finance</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Work Location</label>
+                <input id="pro-work-location" type="text" class="form-input" placeholder="Boston, MA">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Undergraduate School</label>
+                <input id="pro-undergrad" type="text" class="form-input" placeholder="Boston College">
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate-dark);font-weight:600">
+                <input id="pro-has-grad" type="checkbox" onchange="toggleProfessionalGraduateFields()">
+                I attended or completed graduate school
+              </label>
+              <div id="pro-grad-fields" style="display:none;flex-direction:column;gap:14px">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Graduate School</label>
+                    <input id="pro-grad-school" type="text" class="form-input" placeholder="Harvard Business School">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Graduate Degree</label>
+                    <select id="pro-grad-degree" class="form-select">
+                      <option value="">Select degree</option>
+                      <option>MBA</option>
+                      <option>Master's</option>
+                      <option>JD</option>
+                      <option>PhD</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">LinkedIn Profile <span style="font-weight:400;text-transform:none;color:var(--slate)">(recommended)</span></label>
+                <input id="pro-linkedin" type="url" class="form-input" placeholder="https://linkedin.com/in/yourname">
+              </div>
+              <div class="form-group">
+                <label class="form-label">High School <span style="font-weight:400;text-transform:none;color:var(--slate)">(optional)</span></label>
+                <input id="pro-high-school" type="text" class="form-input" placeholder="Lexington High School">
+              </div>
+            </div>
+            <div class="onboarding-nav" style="margin-top:20px">
+              <button class="btn btn-ghost btn-sm" onclick="prevOnboardingStep()">← Back</button>
+              <button class="btn btn-primary btn-sm" onclick="nextOnboardingStep()">Continue →</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Complete -->
+          <div class="onboarding-step-pane" data-step="4" style="display:none">
+            <div style="text-align:center;padding:20px 0">
+              <div style="font-size:56px;margin-bottom:16px">🎉</div>
+              <div class="onboarding-form-title">You're In.</div>
+              <div class="onboarding-form-sub" style="margin-top:8px">
+                Your account is ready. Complete your profile to start getting discovered.
+              </div>
+              <button class="btn btn-primary" style="margin-top:24px;width:100%" onclick="nextOnboardingStep()">
+                Go to Dashboard →
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: STUDENT DASHBOARD
+============================== -->
+<div id="page-student-dashboard" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <span class="sidebar-section-label">Main</span>
+        <button class="sidebar-link active" data-page="student-dashboard" onclick="App.navigate('student-dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-link" data-page="chat-feed" onclick="App.navigate('chat-feed')">
+          <span class="icon">☕</span> Browse Chats
+          <span class="badge-count">8</span>
+        </button>
+        <button class="sidebar-link" data-page="student-profile" onclick="App.navigate('student-profile')">
+          <span class="icon">👤</span> My Profile
+        </button>
+        <span class="sidebar-section-label">Progress</span>
+        <button class="sidebar-link" onclick="App.navigate('student-profile');setTimeout(()=>App.setProfileTab('qscore'),100)">
+          <span class="icon">📊</span> Q-Scores
+        </button>
+        <button class="sidebar-link" onclick="App.navigate('student-profile');setTimeout(()=>App.setProfileTab('certifications'),100)">
+          <span class="icon">📜</span> Certifications
+        </button>
+        <button class="sidebar-link" onclick="App.navigate('student-profile');setTimeout(()=>App.setProfileTab('projects'),100)">
+          <span class="icon">💡</span> Projects
+        </button>
+        <span class="sidebar-section-label">Account</span>
+        <button class="sidebar-link" onclick="App.logout()">
+          <span class="icon">→</span> Sign Out
+        </button>
+      </aside>
+
+      <!-- Content -->
+      <main class="main-content">
+        <div class="page-header">
+          <h1>Good morning, Kenshin 👋</h1>
+          <p>You have 3 new coffee chat opportunities and your IB Q-Score is up 9 points.</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-card-label">IB Q-Score</div>
+            <div class="stat-card-value" style="color:var(--blue)">84</div>
+            <div class="stat-card-change up">↑ +9 this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Reliability</div>
+            <div class="stat-card-value" style="color:var(--green)">98</div>
+            <div class="stat-card-change up">↑ Perfect record</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Chats Completed</div>
+            <div class="stat-card-value">4</div>
+            <div class="stat-card-change up">↑ 1 this month</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Profile Score</div>
+            <div class="stat-card-value">72<span style="font-size:20px;color:var(--slate)">/100</span></div>
+            <div class="stat-card-change">Complete profile</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:20px">
+          <!-- Upcoming + applications -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <h2 style="font-size:18px;font-weight:800">Recommended Chats</h2>
+              <button class="btn btn-ghost btn-sm" onclick="App.navigate('chat-feed')">View all →</button>
+            </div>
+            <div class="chat-feed">
+
+              <div class="chat-card" onclick="App.navigate('chat-detail')">
+                <div class="chat-card-avatar">
+                  <div class="avatar avatar-md" style="background:var(--blue-light);color:var(--blue)">JM</div>
+                </div>
+                <div class="chat-card-body">
+                  <div class="chat-card-top">
+                    <div>
+                      <div class="chat-card-name">James Mitchell</div>
+                      <div class="chat-card-role">VP · Goldman Sachs Investment Banking</div>
+                    </div>
+                    <div class="badge badge-blue">IB</div>
+                  </div>
+                  <div class="chat-card-title">Investment Banking 101: Breaking In from Non-Target Schools</div>
+                  <div class="chat-card-desc">I'll cover how I evaluate resumes, what I look for in coffee chats, and the most common mistakes non-target candidates make. Bring questions.</div>
+                  <div class="chat-card-meta">
+                    <span class="chat-meta-item"><span class="icon">📅</span> June 14, 3:00 PM</span>
+                    <span class="chat-meta-item"><span class="icon">📍</span> Back Bay, Boston</span>
+                    <span class="chat-meta-item"><span class="icon">👥</span> 1-on-1</span>
+                  </div>
+                </div>
+                <div class="chat-card-right">
+                  <div class="chat-spots">2 spots left</div>
+                  <button class="btn btn-primary btn-sm" onclick="submitChatApplication('chat_ib_101', event)">Apply</button>
+                </div>
+              </div>
+
+              <div class="chat-card" onclick="App.navigate('chat-detail')">
+                <div class="chat-card-avatar">
+                  <div class="avatar avatar-md" style="background:#F0FFF4;color:var(--green)">SR</div>
+                </div>
+                <div class="chat-card-body">
+                  <div class="chat-card-top">
+                    <div>
+                      <div class="chat-card-name">Sarah Reyes</div>
+                      <div class="chat-card-role">Portfolio Manager · Wellington Management</div>
+                    </div>
+                    <div class="badge badge-green">AM</div>
+                  </div>
+                  <div class="chat-card-title">Buy-Side Careers: From Analyst to PM</div>
+                  <div class="chat-card-desc">Open to meeting 3 strong students interested in asset management. We'll talk about how portfolio teams work, what skills matter, and how to position yourself early.</div>
+                  <div class="chat-card-meta">
+                    <span class="chat-meta-item"><span class="icon">📅</span> June 16, 12:00 PM</span>
+                    <span class="chat-meta-item"><span class="icon">💻</span> Virtual</span>
+                    <span class="chat-meta-item"><span class="icon">👥</span> Small Group</span>
+                  </div>
+                </div>
+                <div class="chat-card-right">
+                  <div class="chat-spots">3 spots</div>
+                  <button class="btn btn-primary btn-sm" onclick="submitChatApplication('chat_am_buy_side', event)">Apply</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right sidebar -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <!-- Profile completion -->
+            <div class="card card-pad">
+              <div style="font-size:14px;font-weight:800;margin-bottom:4px">Complete Your Profile</div>
+              <div style="font-size:13px;color:var(--slate);margin-bottom:14px">72% complete · 4 items missing</div>
+              <div class="progress-bar" style="margin-bottom:16px">
+                <div class="progress-fill" style="width:72%"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                  <span style="color:var(--green)">✓</span>
+                  <span style="color:var(--slate-dark)">School email verified</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                  <span style="color:var(--green)">✓</span>
+                  <span style="color:var(--slate-dark)">GPA verified (3.87)</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                  <span style="color:var(--amber)">○</span>
+                  <span style="color:var(--slate)">Upload first certification</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                  <span style="color:var(--amber)">○</span>
+                  <span style="color:var(--slate)">Add a project</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+                  <span style="color:var(--amber)">○</span>
+                  <span style="color:var(--slate)">Take your first Q-Score test</span>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" style="width:100%;margin-top:14px" onclick="App.navigate('student-profile')">
+                Complete Profile
+              </button>
+            </div>
+
+            <!-- Q-Score nudge -->
+            <div class="card card-pad" style="background:var(--black);border-color:var(--black)">
+              <div style="font-size:13px;font-weight:700;color:var(--blue);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px">
+                Q-Score · IB
+              </div>
+              <div style="font-size:48px;font-weight:900;color:var(--white);line-height:1;letter-spacing:-0.02em">84</div>
+              <div style="font-size:12px;font-weight:700;color:var(--blue);margin-top:4px;text-transform:uppercase;letter-spacing:0.06em">Interview Ready</div>
+              <div style="font-size:12px;color:rgba(255,255,255,0.35);margin-top:4px">Retake available in 5 days</div>
+              <div style="margin-top:16px">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px">Progress</div>
+                <div class="qscore-chart">
+                  <div class="qscore-bar" style="height:35%;background:rgba(15,107,62,0.3)"></div>
+                  <div class="qscore-bar" style="height:50%;background:rgba(15,107,62,0.4)"></div>
+                  <div class="qscore-bar" style="height:62%;background:rgba(15,107,62,0.5)"></div>
+                  <div class="qscore-bar" style="height:71%;background:rgba(15,107,62,0.6)"></div>
+                  <div class="qscore-bar active" style="height:84%"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.25);margin-top:4px">
+                  <span>61</span><span>68</span><span>75</span><span>80</span><span>84</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: COFFEE CHAT FEED
+============================== -->
+<div id="page-chat-feed" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" data-page="student-dashboard" onclick="App.navigate('student-dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-link active" data-page="chat-feed" onclick="App.navigate('chat-feed')">
+          <span class="icon">☕</span> Browse Chats
+          <span class="badge-count">8</span>
+        </button>
+        <button class="sidebar-link" data-page="student-profile" onclick="App.navigate('student-profile')">
+          <span class="icon">👤</span> My Profile
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="page-header">
+          <h1>Coffee Chats</h1>
+          <p>Real availability from Boston finance professionals. School hidden by default.</p>
+        </div>
+
+        <!-- Filters -->
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+          <select id="filter-career" class="form-select" style="width:auto;flex:none" onchange="filterChats()">
+            <option value="all">All Career Paths</option>
+            <option value="IB">Investment Banking</option>
+            <option value="AM">Asset Management</option>
+            <option value="PE">Private Equity</option>
+            <option value="ST">Sales &amp; Trading</option>
+            <option value="Quant">Quant Finance</option>
+          </select>
+          <select id="filter-format" class="form-select" style="width:auto;flex:none" onchange="filterChats()">
+            <option value="all">All Formats</option>
+            <option value="1-on-1">1-on-1</option>
+            <option value="group">Small Group</option>
+            <option value="virtual">Virtual</option>
+          </select>
+          <select id="filter-day" class="form-select" style="width:auto;flex:none" onchange="filterChats()">
+            <option value="all">All Dates</option>
+            <option value="today">Today</option>
+            <option value="tomorrow">Tomorrow</option>
+            <option value="week">This Week</option>
+          </select>
+          <div id="filter-empty" style="display:none;width:100%;padding:40px;text-align:center;color:var(--slate)">
+            No chats match these filters. Try widening your search.
+          </div>
+        </div>
+
+        <div class="chat-feed" id="chat-feed-list">
+          <!-- Chat cards -->
+          <div class="chat-card" data-career="IB" data-format="1-on-1" data-day="today" onclick="App.navigate('chat-detail')">
+            <div class="chat-card-avatar">
+              <div class="avatar avatar-md" style="background:var(--blue-light);color:var(--blue)">JM</div>
+            </div>
+            <div class="chat-card-body">
+              <div class="chat-card-top">
+                <div>
+                  <div class="chat-card-name">James Mitchell</div>
+                  <div class="chat-card-role">VP · Goldman Sachs Investment Banking</div>
+                </div>
+                <div class="badge badge-blue">IB</div>
+              </div>
+              <div class="chat-card-title">Investment Banking 101: Breaking In from Non-Target Schools</div>
+              <div class="chat-card-desc">I'll cover how I evaluate resumes, what I look for in coffee chats, and the most common mistakes non-target candidates make. Bring questions.</div>
+              <div class="chat-card-meta">
+                <span class="chat-meta-item"><span class="icon">📅</span> Today, 3:00 PM</span>
+                <span class="chat-meta-item"><span class="icon">📍</span> Back Bay, Boston</span>
+                <span class="chat-meta-item"><span class="icon">👥</span> 1-on-1</span>
+                <span class="chat-meta-item"><span class="icon">⏱</span> 30 min</span>
+              </div>
+            </div>
+            <div class="chat-card-right">
+              <div class="chat-spots">2 spots left</div>
+              <div class="reliability"><span class="reliability-dot"></span>Reliable Host</div>
+              <button class="btn btn-primary btn-sm" onclick="submitChatApplication('chat_ib_101', event)">Apply</button>
+            </div>
+          </div>
+
+          <div class="chat-card" data-career="AM" data-format="virtual group" data-day="tomorrow" onclick="App.navigate('chat-detail')">
+            <div class="chat-card-avatar">
+              <div class="avatar avatar-md" style="background:#F0FFF4;color:var(--green)">SR</div>
+            </div>
+            <div class="chat-card-body">
+              <div class="chat-card-top">
+                <div>
+                  <div class="chat-card-name">Sarah Reyes</div>
+                  <div class="chat-card-role">Portfolio Manager · Wellington Management</div>
+                </div>
+                <div class="badge badge-green">AM</div>
+              </div>
+              <div class="chat-card-title">Buy-Side Careers: From Analyst to PM</div>
+              <div class="chat-card-desc">Open to meeting 3 strong students interested in asset management. We'll talk about how portfolio teams work and what skills matter.</div>
+              <div class="chat-card-meta">
+                <span class="chat-meta-item"><span class="icon">📅</span> Tomorrow, 12:00 PM</span>
+                <span class="chat-meta-item"><span class="icon">💻</span> Virtual</span>
+                <span class="chat-meta-item"><span class="icon">👥</span> Small Group (3)</span>
+              </div>
+            </div>
+            <div class="chat-card-right">
+              <div class="chat-spots">3 spots</div>
+              <button class="btn btn-primary btn-sm" onclick="submitChatApplication('chat_am_buy_side', event)">Apply</button>
+            </div>
+          </div>
+
+          <div class="chat-card" data-career="PE" data-format="1-on-1" data-day="week" onclick="App.navigate('chat-detail')">
+            <div class="chat-card-avatar">
+              <div class="avatar avatar-md" style="background:#FFF8E1;color:var(--amber)">DK</div>
+            </div>
+            <div class="chat-card-body">
+              <div class="chat-card-top">
+                <div>
+                  <div class="chat-card-name">David Kim</div>
+                  <div class="chat-card-role">Associate · Warburg Pincus Private Equity</div>
+                </div>
+                <div class="badge badge-amber">PE</div>
+              </div>
+              <div class="chat-card-title">Breaking Into Private Equity Without a Bulge Bracket IB Background</div>
+              <div class="chat-card-desc">Not everyone goes from target school → GS → KKR. I'll talk about my non-traditional path and what matters on the buy side.</div>
+              <div class="chat-card-meta">
+                <span class="chat-meta-item"><span class="icon">📅</span> Fri, 5:30 PM</span>
+                <span class="chat-meta-item"><span class="icon">📍</span> Copley Square, Boston</span>
+                <span class="chat-meta-item"><span class="icon">👥</span> 1-on-1</span>
+              </div>
+            </div>
+            <div class="chat-card-right">
+              <div class="chat-spots low">1 spot left</div>
+              <button class="btn btn-primary btn-sm" onclick="submitChatApplication('chat_pe_path', event)">Apply</button>
+            </div>
+          </div>
+
+          <div class="chat-card" data-career="Quant" data-format="virtual group" data-day="week" onclick="App.navigate('chat-detail')">
+            <div class="chat-card-avatar">
+              <div class="avatar avatar-md" style="background:#F3E8FF;color:#7C3AED">AT</div>
+            </div>
+            <div class="chat-card-body">
+              <div class="chat-card-top">
+                <div>
+                  <div class="chat-card-name">Amanda Torres</div>
+                  <div class="chat-card-role">Quant Researcher · Citadel Securities</div>
+                </div>
+                <div class="badge" style="background:#F3E8FF;color:#7C3AED">Quant</div>
+              </div>
+              <div class="chat-card-title">Quant Finance for Non-CS Majors: What Actually Matters</div>
+              <div class="chat-card-desc">I studied applied math, not CS. I'll talk about how to build quant skills from scratch and what research/trading teams actually need from new analysts.</div>
+              <div class="chat-card-meta">
+                <span class="chat-meta-item"><span class="icon">📅</span> Sat, 2:00 PM</span>
+                <span class="chat-meta-item"><span class="icon">💻</span> Virtual</span>
+                <span class="chat-meta-item"><span class="icon">👥</span> Small Group (5)</span>
+              </div>
+            </div>
+            <div class="chat-card-right">
+              <div class="chat-spots">5 spots</div>
+              <button class="btn btn-primary btn-sm" onclick="submitChatApplication('chat_quant_non_cs', event)">Apply</button>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: CHAT DETAIL
+============================== -->
+<div id="page-chat-detail" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" onclick="App.navigate('chat-feed')">← Back to Chats</button>
+      </aside>
+      <main class="main-content">
+        <div style="max-width:720px">
+          <button class="btn btn-ghost btn-sm" style="margin-bottom:20px;padding-left:0" onclick="App.navigate('chat-feed')">← Back</button>
+
+          <div class="card" style="margin-bottom:20px;overflow:hidden">
+            <div style="background:var(--black);padding:32px">
+              <div style="display:flex;gap:20px;align-items:flex-start">
+                <div class="avatar avatar-lg" style="background:var(--blue-light);color:var(--blue);border:3px solid rgba(255,255,255,0.1)">JM</div>
+                <div>
+                  <div class="badge badge-blue" style="margin-bottom:12px">Investment Banking</div>
+                  <h1 style="font-size:22px;font-weight:800;color:var(--white);line-height:1.3;margin-bottom:8px">
+                    Investment Banking 101: Breaking In from Non-Target Schools
+                  </h1>
+                  <div style="font-size:15px;color:rgba(255,255,255,0.6)">James Mitchell · VP, Goldman Sachs Investment Banking</div>
+                </div>
+              </div>
+            </div>
+            <div class="card-pad">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border)">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:4px">Date</div>
+                  <div style="font-size:15px;font-weight:700">June 14, 2025</div>
+                  <div style="font-size:13px;color:var(--slate)">3:00 PM EST</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:4px">Format</div>
+                  <div style="font-size:15px;font-weight:700">1-on-1, In Person</div>
+                  <div style="font-size:13px;color:var(--slate)">30 minutes</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:4px">Location</div>
+                  <div style="font-size:15px;font-weight:700">🔒 Hidden</div>
+                  <div style="font-size:13px;color:var(--slate)">Revealed if accepted</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:4px">Spots</div>
+                  <div style="font-size:15px;font-weight:700" style="color:var(--blue)">2 remaining</div>
+                  <div style="font-size:13px;color:var(--slate)">Selective</div>
+                </div>
+              </div>
+              <div style="margin-bottom:20px">
+                <h3 style="font-size:15px;font-weight:800;margin-bottom:10px">About This Chat</h3>
+                <p style="font-size:15px;color:var(--slate-dark);line-height:1.7">
+                  I'll cover how I evaluate resumes and what I actually look for in first-round interviews. We'll go over the most common mistakes non-target candidates make, and I'll share what helped me break in from a school most people in finance have never heard of. Come prepared with specific questions.
+                </p>
+              </div>
+              <div style="margin-bottom:24px">
+                <h3 style="font-size:15px;font-weight:800;margin-bottom:10px">Come Prepared With</h3>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <div style="display:flex;gap:10px;font-size:14px"><span>→</span>Your 60-second career story</div>
+                  <div style="display:flex;gap:10px;font-size:14px"><span>→</span>1–2 specific questions about breaking into IB</div>
+                  <div style="display:flex;gap:10px;font-size:14px"><span>→</span>Know your GPA, coursework, and why finance</div>
+                </div>
+              </div>
+
+              <!-- Apply form -->
+              <div style="background:var(--surface);border-radius:var(--radius-lg);padding:24px">
+                <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">Apply to This Chat</h3>
+                <p style="font-size:13px;color:var(--slate);margin-bottom:16px">Your Q-Score, GPA, and profile snapshot will be attached automatically.</p>
+                <div class="form-group" style="margin-bottom:16px">
+                  <label class="form-label">Your Pitch (max 300 characters)</label>
+                  <textarea class="form-textarea" rows="3" placeholder="Why are you interested in IB and what makes you a strong candidate? Be specific." style="min-height:80px" maxlength="300"></textarea>
+                  <div style="font-size:11px;color:var(--slate);text-align:right;margin-top:4px">0 / 300</div>
+                </div>
+                <div class="form-group" style="margin-bottom:16px">
+                  <label class="form-label">Question for James (optional)</label>
+                  <input class="form-input" type="text" placeholder="What's one thing you wish you knew before starting at Goldman?">
+                </div>
+                <button class="btn btn-primary" style="width:100%" onclick="submitChatApplication('chat_ib_101', event)">
+                  Submit Application
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: STUDENT PROFILE
+============================== -->
+<div id="page-student-profile" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" data-page="student-dashboard" onclick="App.navigate('student-dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-link" data-page="chat-feed" onclick="App.navigate('chat-feed')">
+          <span class="icon">☕</span> Browse Chats
+        </button>
+        <button class="sidebar-link active" data-page="student-profile" onclick="App.navigate('student-profile')">
+          <span class="icon">👤</span> My Profile
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="profile-hero">
+          <div class="profile-cover">
+            <div class="profile-cover-pattern"></div>
+          </div>
+          <div class="profile-info-bar">
+            <div class="profile-avatar-wrap">
+              <div class="avatar avatar-xl" style="background:var(--blue-light);color:var(--blue)">KM</div>
+            </div>
+            <div class="profile-name-group">
+              <div class="profile-name">Kenshin Murakawa</div>
+              <div class="profile-role">Investment Banking · Brandeis University '27</div>
+              <div class="profile-badges">
+                <span class="badge badge-blue">✅ Verified GPA</span>
+                <span class="badge badge-green">⭐ Interview Ready</span>
+                <span class="badge badge-surface">🌍 Multilingual</span>
+                <span class="badge badge-surface">💼 Founder</span>
+              </div>
+            </div>
+            <div class="profile-actions">
+              <button class="btn btn-outline btn-sm" onclick="showToast('Profile link copied!','success')">🔗 Share Profile</button>
+              <button class="btn btn-primary btn-sm" onclick="showToast('Edit profile coming soon')">Edit Profile</button>
+            </div>
+          </div>
+
+          <div class="profile-tabs">
+            <button class="profile-tab active" data-tab="overview" onclick="App.setProfileTab('overview')">Overview</button>
+            <button class="profile-tab" data-tab="resume" onclick="App.setProfileTab('resume')">Resume</button>
+            <button class="profile-tab" data-tab="projects" onclick="App.setProfileTab('projects')">Projects</button>
+            <button class="profile-tab" data-tab="certifications" onclick="App.setProfileTab('certifications')">Certifications</button>
+            <button class="profile-tab" data-tab="qscore" onclick="App.setProfileTab('qscore')">Q-Scores</button>
+            <button class="profile-tab" data-tab="reliability" onclick="App.setProfileTab('reliability')">Reliability</button>
+          </div>
+
+          <!-- Overview Tab -->
+          <div class="profile-tab-content">
+            <div class="profile-tab-pane" data-tab="overview">
+              <div style="display:grid;grid-template-columns:1fr 280px;gap:28px">
+                <div>
+                  <div style="margin-bottom:24px">
+                    <h3 style="font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:10px">About</h3>
+                    <p style="font-size:15px;line-height:1.7;color:var(--slate-dark)">Junior at Brandeis University double-majoring in CS and Economics. Building toward a career in finance — particularly interested in IB and PE. Trilingual. Founded a test prep analytics startup.</p>
+                  </div>
+                  <div style="margin-bottom:24px">
+                    <h3 style="font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:10px">Verified Coursework</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <span class="tag">Financial Modeling</span>
+                      <span class="tag">Corporate Finance</span>
+                      <span class="tag">Econometrics</span>
+                      <span class="tag">Data Structures</span>
+                      <span class="tag">Statistics</span>
+                      <span class="tag">Accounting</span>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 style="font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:10px">Career Interests</h3>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <span class="badge badge-blue">Investment Banking</span>
+                      <span class="badge badge-surface">Private Equity</span>
+                      <span class="badge badge-surface">Venture Capital</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:20px">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:12px">Key Stats</div>
+                    <div style="display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span style="font-size:13px;color:var(--slate)">IB Q-Score</span>
+                        <span style="font-size:18px;font-weight:900;color:var(--blue)">84</span>
+                      </div>
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width:84%"></div>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span style="font-size:13px;color:var(--slate)">Reliability Score</span>
+                        <span style="font-size:18px;font-weight:900;color:var(--green)">98</span>
+                      </div>
+                      <div class="progress-bar">
+                        <div class="progress-fill" style="width:98%;background:var(--green)"></div>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;align-items:center">
+                        <span style="font-size:13px;color:var(--slate)">Verified GPA</span>
+                        <span style="font-size:18px;font-weight:900">3.87</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div style="background:var(--surface);border-radius:var(--radius-lg);padding:20px">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--slate);margin-bottom:12px">Links</div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <a href="#" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none" onclick="showToast('LinkedIn profile')">
+                        <span>🔗</span> LinkedIn
+                      </a>
+                      <a href="#" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none" onclick="showToast('GitHub profile')">
+                        <span>💻</span> GitHub
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resume Tab -->
+            <div class="profile-tab-pane" data-tab="resume" style="display:none">
+              <div style="display:flex;flex-direction:column;gap:28px">
+                <div>
+                  <h3 style="font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:14px">Experience</h3>
+                  <div style="display:flex;flex-direction:column;gap:16px">
+                    <div style="display:flex;gap:16px">
+                      <div style="width:44px;height:44px;background:var(--blue-light);border-radius:var(--radius);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px">🏢</div>
+                      <div>
+                        <div style="font-size:15px;font-weight:700">AI Lead · FunnelCake MD</div>
+                        <div style="font-size:13px;color:var(--slate)">Jan 2025 – Present</div>
+                        <div style="font-size:14px;color:var(--slate-dark);margin-top:6px;line-height:1.6">Leading AI automation and n8n integration for a healthcare CRM startup. Built WhatsApp appointment reminder system serving clinic patients.</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:16px">
+                      <div style="width:44px;height:44px;background:var(--surface-2);border-radius:var(--radius);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px">📈</div>
+                      <div>
+                        <div style="font-size:15px;font-weight:700">Summer Analyst · Brandeis Endowment</div>
+                        <div style="font-size:13px;color:var(--slate)">Summer 2024</div>
+                        <div style="font-size:14px;color:var(--slate-dark);margin-top:6px;line-height:1.6">Analyzed investment portfolios and supported endowment research. Prepared fund performance reports across asset classes.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <div>
+                  <h3 style="font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:14px">Activities</h3>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface);border-radius:var(--radius)">
+                      <div>
+                        <div style="font-size:14px;font-weight:600">Service Without Borders</div>
+                        <div style="font-size:12px;color:var(--slate)">Coordinator, Brandeis University</div>
+                      </div>
+                      <span class="badge badge-surface">Leadership</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface);border-radius:var(--radius)">
+                      <div>
+                        <div style="font-size:14px;font-weight:600">Founder · TestStation.net</div>
+                        <div style="font-size:12px;color:var(--slate)">AI-powered test prep analytics platform</div>
+                      </div>
+                      <span class="badge badge-blue">Founder</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div class="profile-tab-pane" data-tab="projects" style="display:none">
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px">
+                <div class="card card-pad" style="cursor:pointer" onclick="showToast('Project detail coming soon')">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+                    <span class="badge badge-surface">DCF Model</span>
+                    <span style="font-size:12px;color:var(--slate)">May 2025</span>
+                  </div>
+                  <div style="font-size:16px;font-weight:700;margin-bottom:6px">Apple Inc. DCF Valuation</div>
+                  <div style="font-size:13px;color:var(--slate);line-height:1.55;margin-bottom:12px">Built a 5-year revenue forecast with EBITDA margin assumptions, WACC calculation, terminal value, and sensitivity table.</div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:6px">Skills</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="tag">Excel</span><span class="tag">Financial Modeling</span><span class="tag">Valuation</span>
+                  </div>
+                  <div style="margin-top:12px;padding:10px;background:var(--blue-light);border-radius:var(--radius);display:flex;gap:8px">
+                    <span style="font-size:13px;color:var(--blue)">🤖 AI Summary Available</span>
+                  </div>
+                </div>
+                <div class="card card-pad" style="cursor:pointer" onclick="showToast('Project detail coming soon')">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+                    <span class="badge badge-surface">CRM Tool</span>
+                    <span style="font-size:12px;color:var(--slate)">Apr 2025</span>
+                  </div>
+                  <div style="font-size:16px;font-weight:700;margin-bottom:6px">CRM Copilot — AI Sales Tool</div>
+                  <div style="font-size:13px;color:var(--slate);line-height:1.55;margin-bottom:12px">Next.js + Supabase CRM with HubSpot integration, Claude-powered natural language querying, and pg_trgm fuzzy search.</div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-bottom:6px">Skills</div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="tag">TypeScript</span><span class="tag">Next.js</span><span class="tag">AI</span>
+                  </div>
+                </div>
+                <div class="card card-pad" style="border:2px dashed var(--border);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:160px" onclick="showToast('Upload project coming soon')">
+                  <div style="text-align:center">
+                    <div style="font-size:28px;margin-bottom:8px">+</div>
+                    <div style="font-size:14px;font-weight:600;color:var(--slate)">Add Project</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Certifications Tab -->
+            <div class="profile-tab-pane" data-tab="certifications" style="display:none">
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--surface);border-radius:var(--radius-lg)">
+                  <div style="font-size:28px">📊</div>
+                  <div style="flex:1">
+                    <div style="font-size:15px;font-weight:700">Bloomberg Market Concepts</div>
+                    <div style="font-size:13px;color:var(--slate)">Bloomberg LP · Issued March 2025</div>
+                  </div>
+                  <span class="badge badge-green">✓ Verified</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--surface);border-radius:var(--radius-lg)">
+                  <div style="font-size:28px">📈</div>
+                  <div style="flex:1">
+                    <div style="font-size:15px;font-weight:700">Financial Modeling & Valuation Analyst</div>
+                    <div style="font-size:13px;color:var(--slate)">Wall Street Prep · Issued January 2025</div>
+                  </div>
+                  <span class="badge badge-green">✓ Verified</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--surface);border-radius:var(--radius-lg);border:2px dashed var(--border);cursor:pointer" onclick="showToast('Upload certification coming soon')">
+                  <div style="font-size:28px">+</div>
+                  <div>
+                    <div style="font-size:15px;font-weight:600;color:var(--slate)">Upload Certification</div>
+                    <div style="font-size:13px;color:var(--slate)">AI will verify and summarize automatically</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q-Score Tab -->
+            <div class="profile-tab-pane" data-tab="qscore" style="display:none">
+              <div class="qscore-grid">
+                <div class="qscore-card">
+                  <div class="qscore-card-accent"></div>
+                  <div class="qscore-card-name">Investment Banking</div>
+                  <div class="qscore-val">84</div>
+                  <div class="qscore-tier">Interview Ready</div>
+                  <div class="qscore-updated">Updated June 8, 2025</div>
+                  <div class="qscore-chart">
+                    <div class="qscore-bar" style="height:73%"></div>
+                    <div class="qscore-bar" style="height:81%"></div>
+                    <div class="qscore-bar" style="height:75%"></div>
+                    <div class="qscore-bar" style="height:80%"></div>
+                    <div class="qscore-bar active" style="height:84%"></div>
+                  </div>
+                </div>
+                <div class="qscore-card">
+                  <div class="qscore-card-accent" style="background:var(--green)"></div>
+                  <div class="qscore-card-name">Asset Management</div>
+                  <div class="qscore-val">71</div>
+                  <div class="qscore-tier" style="color:var(--green)">Strong</div>
+                  <div class="qscore-updated">Updated May 31, 2025</div>
+                </div>
+                <div class="qscore-card" style="border:2px dashed var(--border);cursor:pointer" onclick="showToast('Q-Score test coming soon')">
+                  <div style="font-size:28px;margin-bottom:8px">+</div>
+                  <div class="qscore-card-name">Take a New Q-Score</div>
+                  <div style="font-size:12px;color:var(--slate);margin-top:6px">PE · Quant · Sales & Trading · Wealth Mgmt</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reliability Tab -->
+            <div class="profile-tab-pane" data-tab="reliability" style="display:none">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+                <div style="text-align:center;padding:20px;background:var(--surface);border-radius:var(--radius-lg)">
+                  <div style="font-size:36px;font-weight:900;color:var(--green)">98</div>
+                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-top:4px">Reliability Score</div>
+                </div>
+                <div style="text-align:center;padding:20px;background:var(--surface);border-radius:var(--radius-lg)">
+                  <div style="font-size:36px;font-weight:900">4</div>
+                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-top:4px">Chats Completed</div>
+                </div>
+                <div style="text-align:center;padding:20px;background:var(--surface);border-radius:var(--radius-lg)">
+                  <div style="font-size:36px;font-weight:900;color:var(--green)">0</div>
+                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-top:4px">No-Shows</div>
+                </div>
+                <div style="text-align:center;padding:20px;background:var(--surface);border-radius:var(--radius-lg)">
+                  <div style="font-size:36px;font-weight:900;color:var(--green)">0</div>
+                  <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--slate);margin-top:4px">Late Cancels</div>
+                </div>
+              </div>
+              <div style="background:var(--blue-light);border-radius:var(--radius-lg);padding:20px;display:flex;gap:14px;align-items:center">
+                <div style="font-size:32px">⭐</div>
+                <div>
+                  <div style="font-size:15px;font-weight:700;color:var(--blue)">Reliable Attendee</div>
+                  <div style="font-size:13px;color:var(--slate-dark);margin-top:4px">You've completed every scheduled chat and never no-showed. Professionals trust your applications more.</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: PROFESSIONAL DASHBOARD
+============================== -->
+<div id="page-professional-dashboard" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link active" data-page="professional-dashboard" onclick="App.navigate('professional-dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-link" data-page="my-chats" onclick="App.navigate('my-chats')">
+          <span class="icon">☕</span> My Chats
+        </button>
+        <button class="sidebar-link" data-page="watchlist" onclick="App.navigate('watchlist')">
+          <span class="icon">🔖</span> Talent Watchlist
+          <span class="badge-count">4</span>
+        </button>
+        <button class="sidebar-link" data-page="create-chat" onclick="App.navigate('create-chat')">
+          <span class="icon">+</span> Create Chat
+        </button>
+        <span class="sidebar-section-label">Account</span>
+        <button class="sidebar-link" onclick="App.logout()">
+          <span class="icon">→</span> Sign Out
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="page-header">
+          <h1>Welcome, James 👋</h1>
+          <p>12 students have applied to your open chats. 4 are on your Talent Watchlist.</p>
+        </div>
+
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-card-label">Students Helped</div>
+            <div class="stat-card-value">18</div>
+            <div class="stat-card-change up">↑ Total career chats</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Active Applicants</div>
+            <div class="stat-card-value" style="color:var(--blue)">12</div>
+            <div class="stat-card-change">Awaiting review</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Watchlist</div>
+            <div class="stat-card-value">4</div>
+            <div class="stat-card-change up">Students saved</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Referrals Made</div>
+            <div class="stat-card-value">3</div>
+            <div class="stat-card-change up">↑ 1 led to interview</div>
+          </div>
+        </div>
+
+        <div class="pro-dashboard-grid">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <h2 style="font-size:18px;font-weight:800">Your Active Chats</h2>
+              <button class="btn btn-primary btn-sm" onclick="App.navigate('create-chat')">+ New Chat</button>
+            </div>
+            <div class="my-chats-list">
+              <div class="my-chat-card">
+                <div class="my-chat-card-header">
+                  <div>
+                    <h3>IB 101: Breaking In from Non-Target Schools</h3>
+                    <div style="font-size:13px;color:var(--slate);margin-top:3px">June 14 · 3:00 PM · 1-on-1 · Back Bay</div>
+                  </div>
+                  <span class="badge badge-blue">Open</span>
+                </div>
+                <div class="my-chat-card-meta">
+                  <span class="chat-meta-item"><span class="icon">👥</span> 2 spots available</span>
+                  <span class="chat-meta-item"><span class="icon">📋</span> 8 applications</span>
+                </div>
+                <div class="my-chat-applicants">
+                  <div class="applicant-avatars">
+                    <div class="avatar avatar-sm" style="background:var(--blue-light);color:var(--blue)">ML</div>
+                    <div class="avatar avatar-sm" style="background:#F0FFF4;color:var(--green)">PS</div>
+                    <div class="avatar avatar-sm" style="background:var(--surface-2);color:var(--slate)">+6</div>
+                  </div>
+                  <span class="applicant-count">8 applicants</span>
+                  <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="App.navigate('applicant-review')">
+                    Review Applicants
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card card-pad">
+              <div style="font-size:14px;font-weight:800;margin-bottom:12px">Quick Actions</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="App.navigate('create-chat')">
+                  + Host a Coffee Chat
+                </button>
+                <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="App.navigate('watchlist')">
+                  🔖 View Watchlist
+                </button>
+                <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="showToast('Refer a student coming soon')">
+                  🤝 Refer a Student
+                </button>
+              </div>
+            </div>
+            <div class="card card-pad" style="background:var(--surface)">
+              <div style="font-size:14px;font-weight:800;margin-bottom:4px">Founding Professional</div>
+              <div style="font-size:13px;color:var(--slate);margin-bottom:12px">You're one of Cernova's first 50 professionals. Your chats directly shape which students break in.</div>
+              <span class="badge badge-black">🏆 Founding Professional</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: PROFESSIONAL PROFILE
+============================== -->
+<div id="page-professional-profile" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" data-page="professional-dashboard" onclick="App.navigate('professional-dashboard')">
+          <span class="icon">ðŸ </span> Dashboard
+        </button>
+        <button class="sidebar-link" data-page="my-chats" onclick="App.navigate('my-chats')">
+          <span class="icon">â˜•</span> My Chats
+        </button>
+        <button class="sidebar-link" data-page="watchlist" onclick="App.navigate('watchlist')">
+          <span class="icon">ðŸ”–</span> Talent Watchlist
+        </button>
+        <button class="sidebar-link active" data-page="professional-profile">
+          <span class="icon">ðŸ‘¤</span> Professional Profile
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="page-header">
+          <h1>Professional Profile</h1>
+          <p>What students see after they review your coffee chat post and host credibility.</p>
+        </div>
+
+        <div class="profile-layout">
+          <div class="profile-sidebar-card">
+            <div class="profile-avatar-large">JM</div>
+            <h2>James Mitchell</h2>
+            <p>VP, Investment Banking<br>Goldman Sachs</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px">
+              <span class="badge badge-black">Founding Professional</span>
+              <span class="badge badge-blue">Talent Scout</span>
+              <span class="badge badge-green">Repeat Host</span>
+            </div>
+          </div>
+
+          <div class="profile-main-card">
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px">
+              <div class="stat-card">
+                <div class="stat-card-label">Students Helped</div>
+                <div class="stat-card-value">18</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-card-label">Coffee Chats Hosted</div>
+                <div class="stat-card-value">2</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-card-label">Reliability</div>
+                <div class="stat-card-value" style="color:var(--green)">99</div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Career Areas You Can Help With</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="tag">Investment Banking</span>
+                <span class="tag">Private Equity</span>
+                <span class="tag">Networking</span>
+                <span class="tag">Technical Interview Prep</span>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Education Filters You Can Offer</h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="info-label">Undergraduate School</span>
+                  <span class="info-value">Boston College</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Graduate School</span>
+                  <span class="info-value">Harvard Business School</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">High School</span>
+                  <span class="info-value">Lexington High School</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Availability Preferences</h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span class="info-label">Follow-Up Chats</span>
+                  <span class="info-value">Open to follow-ups</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Referrals</span>
+                  <span class="info-value">Selective referrals possible</span>
+                </div>
+                <div class="info-item">
+                  <span class="info-label">Work Location</span>
+                  <span class="info-value">Boston, MA</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-section">
+              <h3>Verification</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="badge badge-green">Company Email Verified</span>
+                <span class="badge badge-surface">LinkedIn Recommended</span>
+                <span class="badge badge-blue">Auto-Approved</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: APPLICANT REVIEW
+============================== -->
+<div id="page-applicant-review" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" onclick="App.navigate('professional-dashboard')">← Dashboard</button>
+        <button class="sidebar-link" data-page="my-chats" onclick="App.navigate('my-chats')">
+          <span class="icon">☕</span> My Chats
+        </button>
+        <button class="sidebar-link active" data-page="applicant-review">
+          <span class="icon">👥</span> Review Applicants
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="page-header">
+          <div style="display:flex;align-items:center;gap:16px">
+            <button class="btn btn-ghost btn-sm" style="padding-left:0" onclick="App.navigate('my-chats')">←</button>
+            <div>
+              <h1>IB 101: Breaking In from Non-Target Schools</h1>
+              <p>8 applicants · Select up to 2 students · School hidden</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sort bar -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:14px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg)">
+          <span style="font-size:13px;font-weight:600;color:var(--slate)">Sort by:</span>
+          <button class="btn btn-primary btn-sm" onclick="showToast('Sorted by Q-Score')">Q-Score</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Sorted by Reliability')">Reliability</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Sorted by GPA')">GPA</button>
+          <button class="btn btn-ghost btn-sm" onclick="showToast('AI-Recommended')">🤖 AI Fit</button>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--slate)">
+            🔒 School hidden until after chat
+          </div>
+        </div>
+
+        <div class="applicant-grid">
+          <div class="applicant-list" id="applicant-list">
+            <!-- Rendered by JS -->
+          </div>
+          <div id="applicant-detail-panel" class="applicant-detail">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: WATCHLIST
+============================== -->
+<div id="page-watchlist" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" data-page="professional-dashboard" onclick="App.navigate('professional-dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-link" data-page="my-chats" onclick="App.navigate('my-chats')">
+          <span class="icon">☕</span> My Chats
+        </button>
+        <button class="sidebar-link active" data-page="watchlist">
+          <span class="icon">🔖</span> Talent Watchlist
+          <span class="badge-count">4</span>
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="page-header">
+          <h1>Talent Watchlist</h1>
+          <p>4 students saved. Notes are private — only you can see them.</p>
+        </div>
+        <div class="watchlist-grid">
+          <div class="watchlist-card">
+            <div class="watchlist-card-top">
+              <div class="avatar avatar-md" style="background:var(--blue-light);color:var(--blue)">ML</div>
+              <div class="watchlist-card-info">
+                <div class="watchlist-card-name">Marcus L.</div>
+                <div class="watchlist-card-career">Investment Banking</div>
+              </div>
+            </div>
+            <div class="watchlist-scores">
+              <div class="score-pill"><span class="score-pill-val">84</span><span class="score-pill-lbl">IB Q-Score</span></div>
+              <div class="score-pill"><span class="score-pill-val" style="color:var(--green)">98</span><span class="score-pill-lbl">Reliability</span></div>
+              <div class="score-pill"><span class="score-pill-val">3.87</span><span class="score-pill-lbl">GPA</span></div>
+            </div>
+            <div class="watchlist-card-note">"Strong market knowledge. Potential fit for summer analyst position. Follow up in fall."</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary btn-sm" onclick="referStudent('stu_marcus', 'Marcus L.')">🤝 Refer</button>
+              <button class="btn btn-outline btn-sm" onclick="inviteFollowup('stu_marcus')">☕ Invite to Chat</button>
+            </div>
+          </div>
+
+          <div class="watchlist-card">
+            <div class="watchlist-card-top">
+              <div class="avatar avatar-md" style="background:#F0FFF4;color:var(--green)">PS</div>
+              <div class="watchlist-card-info">
+                <div class="watchlist-card-name">Priya S.</div>
+                <div class="watchlist-card-career">Asset Management</div>
+              </div>
+            </div>
+            <div class="watchlist-scores">
+              <div class="score-pill"><span class="score-pill-val">91</span><span class="score-pill-lbl">AM Q-Score</span></div>
+              <div class="score-pill"><span class="score-pill-val" style="color:var(--green)">100</span><span class="score-pill-lbl">Reliability</span></div>
+              <div class="score-pill"><span class="score-pill-val">3.92</span><span class="score-pill-lbl">GPA</span></div>
+            </div>
+            <div class="watchlist-card-note">"Exceptional AM score. Top 10%. Refer to Sarah at Wellington — strong stock pitcher."</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary btn-sm" onclick="referStudent('stu_priya', 'Priya S.')">🤝 Refer</button>
+              <button class="btn btn-outline btn-sm" onclick="inviteFollowup('stu_priya')">☕ Invite to Chat</button>
+            </div>
+          </div>
+
+          <div class="watchlist-card">
+            <div class="watchlist-card-top">
+              <div class="avatar avatar-md" style="background:#FFF8E1;color:var(--amber)">JT</div>
+              <div class="watchlist-card-info">
+                <div class="watchlist-card-name">Jordan T.</div>
+                <div class="watchlist-card-career">Private Equity</div>
+              </div>
+            </div>
+            <div class="watchlist-scores">
+              <div class="score-pill"><span class="score-pill-val">76</span><span class="score-pill-lbl">PE Q-Score</span></div>
+              <div class="score-pill"><span class="score-pill-val" style="color:var(--green)">95</span><span class="score-pill-lbl">Reliability</span></div>
+              <div class="score-pill"><span class="score-pill-val">3.72</span><span class="score-pill-lbl">GPA</span></div>
+            </div>
+            <div class="watchlist-card-note">"Improving fast. LBO models are solid. Check back in 3 months."</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-outline btn-sm" onclick="inviteFollowup('stu_jordan')">☕ Invite to Chat</button>
+            </div>
+          </div>
+
+          <div class="watchlist-card">
+            <div class="watchlist-card-top">
+              <div class="avatar avatar-md" style="background:#F3E8FF;color:#7C3AED">AR</div>
+              <div class="watchlist-card-info">
+                <div class="watchlist-card-name">Aisha R.</div>
+                <div class="watchlist-card-career">Sales & Trading</div>
+              </div>
+            </div>
+            <div class="watchlist-scores">
+              <div class="score-pill"><span class="score-pill-val">79</span><span class="score-pill-lbl">S&T Q-Score</span></div>
+              <div class="score-pill"><span class="score-pill-val" style="color:var(--green)">92</span><span class="score-pill-lbl">Reliability</span></div>
+              <div class="score-pill"><span class="score-pill-val">3.65</span><span class="score-pill-lbl">GPA</span></div>
+            </div>
+            <div class="watchlist-card-note">"FINRA SIE certified. Strong equities portfolio track record. Good communicator."</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary btn-sm" onclick="referStudent('stu_aisha', 'Aisha R.')">🤝 Refer</button>
+              <button class="btn btn-outline btn-sm" onclick="inviteFollowup('stu_aisha')">☕ Invite to Chat</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: CREATE CHAT
+============================== -->
+<div id="page-create-chat" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" data-page="professional-dashboard" onclick="App.navigate('professional-dashboard')">← Dashboard</button>
+        <button class="sidebar-link active" data-page="create-chat">
+          <span class="icon">+</span> Create Chat
+        </button>
+      </aside>
+      <main class="main-content">
+        <div style="max-width:680px">
+          <div class="page-header">
+            <h1>Host a Coffee Chat</h1>
+            <p>Set your availability and student eligibility criteria.</p>
+          </div>
+
+          <div class="card card-pad">
+            <div style="display:flex;flex-direction:column;gap:20px">
+              <div class="form-group">
+                <label class="form-label">Chat Title</label>
+                <input id="chat-title" class="form-input" type="text" placeholder="e.g. Investment Banking 101: Breaking In from Non-Target Schools">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Industry / Category</label>
+                  <input id="chat-industry" class="form-input" type="text" value="Finance" placeholder="Finance">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Career Path</label>
+                  <select id="chat-career-path" class="form-select">
+                    <option>Investment Banking</option>
+                    <option>Asset Management</option>
+                    <option>Private Equity</option>
+                    <option>Sales & Trading</option>
+                    <option>Quant Finance</option>
+                    <option>Wealth Management</option>
+                    <option>Corporate Finance</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Format</label>
+                  <select id="chat-format" class="form-select">
+                    <option>1-on-1 (Selective)</option>
+                    <option>Small Group (3–8)</option>
+                    <option>Open Office Hours</option>
+                    <option>Virtual Chat</option>
+                    <option>Public Event</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Date</label>
+                  <input id="chat-date" class="form-input" type="date">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Time</label>
+                  <input id="chat-time" class="form-input" type="time">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Duration</label>
+                  <select id="chat-duration" class="form-select">
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">60 minutes</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Max Students</label>
+                  <input id="chat-max-students" class="form-input" type="number" value="2" min="1" max="50">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Location (hidden from students until accepted)</label>
+                <input id="chat-location" class="form-input" type="text" placeholder="e.g. Thinking Cup, Back Bay, Boston">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Location Visibility</label>
+                  <select id="chat-location-visibility" class="form-select">
+                    <option value="hidden_until_accepted">Hidden until accepted</option>
+                    <option value="public">Public</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Selection Mode</label>
+                  <select id="chat-selection-mode" class="form-select">
+                    <option value="handpick">Handpick students</option>
+                    <option value="first_come">First come, first served</option>
+                  </select>
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate-dark);font-weight:600">
+                <input id="chat-unlimited-spots" type="checkbox">
+                Unlimited attendance event
+              </label>
+              <div class="form-group">
+                <label class="form-label">Coffee Chat Post</label>
+                <textarea id="chat-description" class="form-textarea" placeholder="What will you cover? What kind of student are you looking for?"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">What Students Should Prepare</label>
+                <textarea id="chat-preparation" class="form-textarea" style="min-height:80px" placeholder="e.g. Come with your 60-second career story and 2 specific questions"></textarea>
+              </div>
+
+              <div style="background:var(--surface);border-radius:var(--radius-lg);padding:20px">
+                <div style="font-size:14px;font-weight:800;margin-bottom:14px">Student Eligibility Filters</div>
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <div class="form-group">
+                    <label class="form-label">Required Q-Score Category</label>
+                    <select id="chat-qscore-category" class="form-select">
+                      <option>Investment Banking</option>
+                      <option>Asset Management</option>
+                      <option>Private Equity</option>
+                      <option>Quant Finance</option>
+                      <option>Sales & Trading</option>
+                      <option>Wealth Management</option>
+                      <option>Corporate Finance</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Minimum Q-Score (optional)</label>
+                    <input id="chat-min-qscore" class="form-input" type="number" placeholder="e.g. 70" min="0" max="100">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Alum School Filter (optional)</label>
+                    <select id="chat-alum-school-filter" class="form-select">
+                      <option value="">No filter — open to all</option>
+                      <option>My Undergrad (Boston College)</option>
+                      <option>My Grad School (Harvard Business School)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">High School Filter (optional)</label>
+                    <input id="chat-high-school-filter" class="form-input" type="text" placeholder="Only your own high school, if applicable">
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate-dark);font-weight:600">
+                      <input id="chat-followups" type="checkbox" checked>
+                      Follow-up chats may be possible
+                    </label>
+                    <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate-dark);font-weight:600">
+                      <input id="chat-referrals" type="checkbox" checked>
+                      Referrals may be possible
+                    </label>
+                    <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--slate-dark);font-weight:600">
+                      <input id="chat-pitch-enabled" type="checkbox" checked>
+                      Allow students to submit a short pitch
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:12px;padding-top:8px">
+                <button class="btn btn-ghost" onclick="App.navigate('professional-dashboard')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitChatPost()">
+                  Post Chat
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- ==============================
+     PAGE: MY CHATS (Pro)
+============================== -->
+<div id="page-my-chats" class="page">
+  <div class="app-shell">
+    <div class="app-with-sidebar">
+      <aside class="sidebar">
+        <button class="sidebar-link" data-page="professional-dashboard" onclick="App.navigate('professional-dashboard')">
+          <span class="icon">🏠</span> Dashboard
+        </button>
+        <button class="sidebar-link active" data-page="my-chats">
+          <span class="icon">☕</span> My Chats
+        </button>
+        <button class="sidebar-link" data-page="watchlist" onclick="App.navigate('watchlist')">
+          <span class="icon">🔖</span> Talent Watchlist
+        </button>
+        <button class="sidebar-link" data-page="create-chat" onclick="App.navigate('create-chat')">
+          <span class="icon">+</span> Create Chat
+        </button>
+      </aside>
+      <main class="main-content">
+        <div class="page-header">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <h1>My Chats</h1>
+              <p>Manage your posted chats and review applicants.</p>
+            </div>
+            <button class="btn btn-primary" onclick="App.navigate('create-chat')">+ New Chat</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px">
+          <button class="btn btn-primary btn-sm">All Chats</button>
+          <button class="btn btn-ghost btn-sm">Open</button>
+          <button class="btn btn-ghost btn-sm">Completed</button>
+          <button class="btn btn-ghost btn-sm">Upcoming</button>
+        </div>
+
+        <div class="my-chats-list">
+          <div class="my-chat-card">
+            <div class="my-chat-card-header">
+              <div>
+                <h3>IB 101: Breaking In from Non-Target Schools</h3>
+                <div style="font-size:13px;color:var(--slate);margin-top:3px">June 14 · 3:00 PM · 1-on-1 · Back Bay, Boston</div>
+              </div>
+              <span class="badge badge-blue">Open</span>
+            </div>
+            <div class="my-chat-card-meta">
+              <span class="chat-meta-item"><span class="icon">👥</span> 2 spots available</span>
+              <span class="chat-meta-item"><span class="icon">📋</span> 8 applications</span>
+              <span class="chat-meta-item"><span class="icon">⏱</span> 30 min</span>
+            </div>
+            <div class="my-chat-applicants">
+              <div class="applicant-avatars">
+                <div class="avatar avatar-sm" style="background:var(--blue-light);color:var(--blue)">ML</div>
+                <div class="avatar avatar-sm" style="background:#F0FFF4;color:var(--green)">PS</div>
+                <div class="avatar avatar-sm" style="background:var(--surface-2);color:var(--slate)">+6</div>
+              </div>
+              <span class="applicant-count">8 total applicants</span>
+              <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="App.navigate('applicant-review')">
+                Review Applicants →
+              </button>
+            </div>
+          </div>
+
+          <div class="my-chat-card" style="opacity:0.7">
+            <div class="my-chat-card-header">
+              <div>
+                <h3>Office Hours: Finance Careers Q&A</h3>
+                <div style="font-size:13px;color:var(--slate);margin-top:3px">May 28 · 1:00 PM · Virtual · Small Group</div>
+              </div>
+              <span class="badge badge-green">Completed</span>
+            </div>
+            <div class="my-chat-card-meta">
+              <span class="chat-meta-item"><span class="icon">✅</span> 5 students attended</span>
+              <span class="chat-meta-item"><span class="icon">⭐</span> 4.8 avg rating</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/waitlist.js"></script>
+<script>
+// Render applicants on page load
+document.addEventListener('DOMContentLoaded', () => {
+  const list = document.getElementById('applicant-list');
+  if (list) {
+    const applicants = getDemoApplicants();
+    applicants.forEach((a, i) => {
+      const el = document.createElement('div');
+      el.className = `applicant-item${i === 0 ? ' selected' : ''}`;
+      el.onclick = () => App.selectApplicant(i);
+      el.innerHTML = `
+        <div class="applicant-item-top">
+          <div class="avatar avatar-md" style="background:var(--blue-light);color:var(--blue)">${a.initials}</div>
+          <div class="applicant-item-info">
+            <div class="applicant-item-name">${a.name}</div>
+            <div class="applicant-item-career">${a.career}</div>
+          </div>
+          ${i === 0 ? '<span class="badge badge-green">On Watchlist</span>' : ''}
+        </div>
+        <div class="applicant-scores">
+          <div class="score-pill">
+            <span class="score-pill-val">${a.qscore}</span>
+            <span class="score-pill-lbl">Q-Score</span>
+          </div>
+          <div class="score-pill">
+            <span class="score-pill-val" style="color:var(--green)">${a.reliability}</span>
+            <span class="score-pill-lbl">Reliability</span>
+          </div>
+          <div class="score-pill">
+            <span class="score-pill-val">${a.gpa}</span>
+            <span class="score-pill-lbl">GPA</span>
+          </div>
+        </div>
+      `;
+      list.appendChild(el);
+    });
+  }
+});
+</script>
+
+</body>
 </html>
