@@ -1,0 +1,849 @@
+Cernova Modern Frontend Design + Build Spec
+CERNOVA
+Modern Frontend Design + Build Spec
+Premium product UI direction for a credibility-first talent discovery platform
+Designed for Codex implementation | Modernized visual direction
+Design statement: Cernova should feel like a modern premium product for ambitious students 
+and professionals - clean, rounded, polished, and high-trust. The interface should combine the 
+clarity of Mercury and Ramp, the polish of Linear and Vercel, and the landing-page quality of 
+Stripe. It should not feel like a newspaper, a job board, or a generic social network.
+Primary inspirations
+Overall polish Product workflows Landing page quality
+Linear + Vercel Mercury + Ramp Stripe
+Cernova Modern Frontend Design + Build Spec
+1. Product and Visual Direction
+Cernova is a credibility-first talent discovery platform for overlooked students and professionals. The 
+frontend should make the product feel modern, high-trust, ambitious, and easy to use. The new 
+direction intentionally moves away from a newspaper/editorial interface and toward a premium 
+SaaS/fintech product experience.
+Core product idea
+ Credibility first: Students prove ability through verified profiles, Q-Scores, projects, certifications, 
+GPA, coursework, and reliability.
+ School-blind discovery: Professionals should evaluate substance first. School is hidden until after 
+the coffee chat unless a limited alum-school filter applies.
+ Coffee chats as core behavior: Completed coffee chats remain the north-star metric, but the 
+product is bigger than chat scheduling.
+ Professionals as talent scouts: Professionals can review students, save them, add private notes, 
+refer them, and invite follow-ups.
+ Modern product identity: Cernova should feel polished and aspirational, not rigid, old-fashioned, 
+or over-boxed.
+The new design statement
+Cernova should feel like a modern premium product for ambitious students and professionals 
+- clean, rounded, polished, and high-trust. The interface should combine the clarity of Mercury 
+and Ramp, the polish of Linear and Vercel, and the landing-page quality of Stripe. It should not 
+feel like a newspaper, a job board, or a generic social network.
+What changed from the prior direction
+Old direction New direction
+WSJ / FT newspaper style Modern premium product UI
+Hard rectangles and visible borders Rounded cards, softer surfaces, subtle shadows
+Dense editorial columns Cleaner sections, better whitespace, product-led 
+storytelling
+Serif masthead Modern sans-serif brand and UI typography
+Paper beige background Cool light background with white surfaces
+Publication-like front page Stripe/Linear-style landing page with product preview 
+panels
+2. Inspiration Hierarchy
+Use the following inspiration hierarchy. Do not copy any exact website, brand, logo, proprietary font, 
+UI arrangement, or visual asset. Use these references only as design direction.
+Reference Use it for How Cernova should borrow from it
+Linear Overall UI quality, minimalism, 
+navigation, workspaces, polished 
+interactions
+Clean sidebars, fast-feeling actions, 
+calm surfaces, sharp typography, 
+minimal noise
+Mercury Onboarding, dashboard cards, 
+settings, financial-product trust
+Clean forms, soft cards, guided flows, 
+professional but modern tone
+Ramp Data modules, approval/review Structured panels, compact metrics, 
+Cernova Modern Frontend Design + Build Spec
+Reference Use it for How Cernova should borrow from it
+workflows, admin/product dashboards review queues, action-oriented cards
+Stripe Landing page quality, visual rhythm, 
+soft gradients, modern product 
+storytelling
+Hero section, smooth sections, product 
+mockups, polished CTAs
+Vercel Simplicity, clarity, developer-grade 
+polish
+Minimal layouts, clean type, restrained 
+color, strong spacing
+Handshake Category logic only Student/professional marketplace 
+patterns, not visual style
+Avoid these references visually
+ Do not make Cernova look like a newspaper or publication.
+ Do not make it look like LinkedIn, Handshake, or a generic career center portal.
+ Do not use bright playful gamification, emojis, or cartoon visuals.
+ Do not overuse tables, borders, or hard grid boxes.
+ Do not make every section a rectangle with a border.
+3. Brand Personality and UI Principles
+Cernova should feel Cernova should not feel
+Premium Old-fashioned
+Modern Rigid
+Clean Crowded
+Trustworthy Casual or unserious
+Aspirational Generic job-board-like
+High-signal Spammy or social-media-like
+Professional Corporate brochure-like
+Fast and focused Slow, heavy, or bureaucratic
+Design principles
+1. Credibility is the hero. Scores, verified items, projects, certifications, and reliability should be 
+visually central.
+2. Use softness without becoming childish. Rounded surfaces and subtle shadows are good; 
+bubbly, playful UI is not.
+3. Use whitespace instead of lines. Separate sections with spacing and hierarchy before adding 
+borders.
+4. Make every screen feel action-oriented. Students should know what to complete next. 
+Professionals should know whom to review next.
+5. Keep school prestige visually secondary. School should not dominate applicant review before 
+the chat is complete.
+6. Prioritize speed and clarity. Professional workflows should feel like a high-quality CRM/review 
+workspace.
+4. Design Tokens
+Color palette
+:root {
+Cernova Modern Frontend Design + Build Spec
+  --bg: #f7f8fb;
+  --bg-soft: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f9fafc;
+  --surface-blue: #eef4ff;
+  --surface-violet: #f3efff;
+  --text: #0f1728;
+  --text-muted: #5b6475;
+  --text-soft: #8b93a7;
+  --border: rgba(15, 23, 40, 0.08);
+  --border-strong: rgba(15, 23, 40, 0.14);
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-soft: #dbeafe;
+  --accent: #7c3aed;
+  --accent-soft: #ede9fe;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --shadow-sm: 0 2px 8px rgba(15, 23, 40, 0.05);
+  --shadow-md: 0 8px 30px rgba(15, 23, 40, 0.08);
+  --shadow-lg: 0 18px 60px rgba(15, 23, 40, 0.12);
+}
+Typography
+Use case Recommended font Notes
+Main UI and body Inter or Geist Clean, readable, modern, product-
+grade
+Display headlines Geist, Inter Display, or Plus Jakarta 
+Sans
+Large, confident, not editorial/serif
+Numbers and scores JetBrains Mono or IBM Plex Mono Use for Q-Scores, reliability, metric 
+strips, timestamps
+Buttons and labels Inter or Geist Medium/semi-bold, clear hierarchy
+Corner radius and elevation
+Element Radius Shadow / depth
+Primary cards 18px-22px Subtle shadow, low-contrast border
+Small cards / list items 14px-18px Tiny hover lift only if interactive
+Buttons 10px-14px Primary button can have subtle blue 
+shadow
+Pills / badges 999px No shadow; soft background
+Modals / drawers 22px-28px Medium shadow and blurred backdrop
+Tables Outer container 16px-20px Soft header background; light row 
+dividers
+Cernova Modern Frontend Design + Build Spec
+CSS component examples
+.card {
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+}
+.cardInteractive {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.cardInteractive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(37, 99, 235, 0.18);
+}
+.pill {
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.btnPrimary {
+  border-radius: 12px;
+  background: var(--primary);
+  color: white;
+  padding: 12px 18px;
+  font-weight: 650;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+}
+.btnSecondary {
+  border-radius: 12px;
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 12px 18px;
+  font-weight: 600;
+}
+5. Information Architecture and Routes
+Build the app around four main areas: public site, student app, professional app, and admin app. The 
+shared credibility system appears across all areas.
+Cernova Modern Frontend Design + Build Spec
+Area Routes
+Public site /, /about, /students, /professionals, /founding-professionals, 
+/q-score, /credibility
+Coffee chats /chats, /chats/[id], /chats/[id]/apply
+Onboarding /onboarding/student, /onboarding/professional
+Student app /student/dashboard, /student/profile, /student/q-scores, 
+/student/reliability, /student/applications, /student/settings
+Professional app /pro/dashboard, /pro/chats/new, /pro/chats/[id], 
+/pro/chats/[id]/applicants, /pro/watchlist, /pro/referrals, 
+/pro/referrals/new, /pro/notes, /pro/settings
+Profiles /students/[id], /professionals/[id]
+Admin /admin, /admin/verifications, /admin/reports, 
+/admin/domains, /admin/metrics
+Shared /notifications, /search
+6. Shared App Shell and Navigation
+Public AppShell
+<AppShell>
+  <TopNav />
+  <main>{page}</main>
+  <Footer />
+</AppShell>
+TopNav
+ Logo on the left: Cernova.
+ Navigation links: Students, Professionals, Coffee Chats, Q-Scores, About.
+ Right side: Sign In, Join Now.
+ Sticky top bar with subtle blur or solid white background.
+ Use rounded CTA button, not a newspaper masthead.
+Logged-in DashboardShell
+<DashboardShell>
+  <Sidebar />
+  <div className="workspace">
+    <DashboardTopBar />
+    <main>{page}</main>
+  </div>
+</DashboardShell>
+ Sidebar should feel close to Linear/Vercel: clean icons, compact labels, clear active state.
+ Top bar includes search, notifications, profile menu, and context actions.
+ Use rounded workspace panels and soft page backgrounds.
+ Avoid hard rectangular dashboard grids with visible lines everywhere.
+Cernova Modern Frontend Design + Build Spec
+7. Shared Component System
+Component Purpose Visual direction
+TopNav Public navigation and CTAs Sticky, minimal, slightly translucent or 
+white, rounded primary CTA
+Sidebar Logged-in navigation Linear-style active states, icons, soft 
+hover backgrounds
+MetricCard Displays key stats Rounded, calm, number-forward, 
+optional mini trend
+ScoreBadge Q-Score, Reliability, Profile Score Pill/card hybrid, monospace number, 
+tier label
+VerificationPill Verified / AI-reviewed / self-reported 
+status
+Soft colored pill, not harsh label
+ChatPostCard Coffee chat listing Modern card, host info, spots, date, 
+apply action
+StudentProfileCard School-blind applicant summary Credibility-first, rounded, no school 
+prominence
+ProfessionalCard Host/professional summary Company/title, expertise, chat history, 
+badges
+DataPanel Dashboard module Rounded panel, optional header action, 
+minimal dividers
+ReviewQueue Applicant/admin review list Soft table/list hybrid, row hover, action 
+menu
+UploadDropzone Resume/transcript/project upload Large rounded dashed panel, clear 
+privacy explanation
+ProgressRail Onboarding progress Vertical stepper, soft active state, 
+completion checkmarks
+DecisionPanel Applicant accept/waitlist/decline 
+actions
+Sticky rounded panel with primary 
+action hierarchy
+CommandSearch Global search/quick actions Linear-style command palette
+EmptyState No chats/projects/applicants Minimal, helpful, no cartoons
+8. Public Homepage
+The homepage should feel like a modern product landing page, not a front page newspaper. Use a 
+clean hero, soft gradients, product preview panels, and strong CTAs.
+Homepage structure
+<HomePage>
+  <TopNav />
+  <HeroSection />
+  <TrustMetricsStrip />
+  <HowItWorks />
+  <CredibilitySystemPreview />
+  <CoffeeChatPreview />
+  <ForStudentsSection />
+  <ForProfessionalsSection />
+  <QScoreReliabilitySection />
+  <FoundingProfessionalCTA />
+  <Footer />
+</HomePage>
+Cernova Modern Frontend Design + Build Spec
+Hero section
+ Headline: Show what you can do before where you come from.
+ Subheadline: Cernova helps ambitious students prove credibility through verified profiles, Q-
+Scores, projects, certifications, and real professional conversations.
+ Primary CTA: Join as Student
+ Secondary CTA: Become a Founding Professional
+ Right visual: Floating UI mockup with a student credibility card, Q-Score panel, coffee chat card, 
+and verification pills.
+Hero visual mockup requirements
+ Use a soft blue/violet gradient glow behind floating cards.
+ Cards should overlap slightly, with shadows and rounded corners.
+ Show sample credibility elements: Q-Score 84, Reliability 98, Verified GPA, Student-Athlete, Top 
+Project.
+ Show a sample coffee chat: Asset Management Coffee Chat, 2 spots remaining, location hidden 
+until accepted.
+ Do not use stock photos as the main hero. Use product UI previews instead.
+Trust metrics strip
+ Verified Students: 300
+ Founding Professionals: 50
+ Completed Chats: 100
+ Average Reliability: 96
+ Talent Watchlists: 10
+ Referrals Sent: 10
+9. Public Education Pages
+/students
+ Explain how students build credibility beyond school name.
+ Sections: Verified profile, Q-Scores, projects/certifications, coffee chats, reliability, referrals.
+ Use modern feature cards with icons and subtle gradients.
+ Primary CTA: Create student profile.
+/professionals
+ Explain how professionals can host chats and discover prepared students.
+ Frame professionals as mentors and talent scouts.
+ Sections: Host chats, review applicants, save students, write private notes, refer talent.
+ Primary CTA: Become a founding professional.
+/q-score
+ Explain career-specific Q-Scores without making them feel like a game.
+ Show Q-Score categories: Investment Banking, Asset Management, Private Equity, Quant Finance, 
+Wealth Management, Corporate Finance, Sales & Trading.
+Cernova Modern Frontend Design + Build Spec
+ Use modern analytics cards and progress visuals.
+/credibility
+ Explain the core principle: school prestige should not be the first filter; credibility should.
+ Show how school-blind review works.
+ Show which fields are visible before and after a coffee chat.
+10. Coffee Chat Feed and Chat Detail
+/chats
+The coffee chat feed should be a modern marketplace/listing experience with clear filtering and high-
+quality cards. It should not feel like a job board.
+Section Details
+Filter rail Career path, industry, format, date, in-person/virtual, chat 
+type, Q-Score category, location visibility
+Main list Modern rounded ChatPostCards with host, title, date, spot 
+count, Q-Score category, and Apply CTA
+Right rail Profile readiness, recommended next steps, upcoming 
+reminders
+ChatPostCard fields
+ Chat title
+ Host name
+ Company and title
+ Career path/category
+ Date, time, duration
+ Format: in person or virtual
+ Location visibility: public or hidden until accepted
+ Max students and remaining spots
+ Suggested or required Q-Score category
+ What students should prepare
+ Follow-up/referral possibility
+ Apply button
+/chats/[id]
+ Large chat title and host summary.
+ Clear details panel with time, duration, format, spots, selection mode, and location visibility.
+ Preparation section with bullet points.
+ Right sticky apply card.
+ Use soft background panels instead of dense borders.
+Cernova Modern Frontend Design + Build Spec
+11. Student Application Flow
+/chats/[id]/apply
+The application flow should be short, polished, and confidence-building. It should make students feel 
+like they are submitting a credibility snapshot, not filling out a long job application.
+Form field / module Behavior
+300-character pitch Required. Show live character count and examples of strong 
+concise messages.
+Optional question Optional. Encourages preparation and curiosity.
+Relevant Q-Score Auto-attached based on chat category. Allow student to 
+preview.
+Relevant projects Auto-surface best matching projects; allow student to 
+choose top 1-3.
+Relevant certifications Auto-surface matching certifications.
+Profile snapshot Right-side preview showing what the professional will see.
+Submit Primary CTA with clear confirmation state.
+12. Student Onboarding
+/onboarding/student
+Student onboarding should feel guided, modern, and safe. Use a full-screen or centered stepper 
+layout with a left progress rail and a right explanation panel. Avoid a long dense form.
+Steps
+7. Account basics: full name, preferred name, school email, backup email.
+8. School email verification.
+9. Academic profile: graduation year, major, minor, career interests.
+10. Resume upload.
+11. Transcript upload for GPA and coursework verification only.
+12. Projects: upload or link project work.
+13. Certifications: upload credentials such as Bloomberg Market Concepts, Wall Street Prep, Excel, 
+etc.
+14. Activities: school involvement, athletics, volunteering, leadership.
+15. Profile photo and short bio.
+16. Review and publish profile.
+Transcript upload UI
+ Use a large rounded UploadDropzone.
+ Explain privacy clearly: transcript is used to verify GPA and coursework, not shown publicly.
+ After upload, show AI-extracted GPA and courses for confirmation.
+ Display status pills: Uploaded, AI reviewed, Needs confirmation, Verified.
+Cernova Modern Frontend Design + Build Spec
+13. Professional Onboarding
+/onboarding/professional
+Professional onboarding should feel efficient and credible. It should collect enough information to 
+verify professional legitimacy without creating too much friction.
+Steps
+17. Account basics: full name and company email.
+18. Company email verification.
+19. Company, title, industry, role category, work location.
+20. LinkedIn profile, recommended but not required.
+21. Undergraduate school section, always visible.
+22. Graduate school question.
+23. Conditional graduate school section, only visible if the user answers yes.
+24. High school, recommended but optional.
+25. Areas open to helping with.
+26. Referral and follow-up preferences.
+27. Review profile.
+Conditional graduate school logic
+Always show:
+- Undergraduate school
+- Degree
+- Major / concentration
+- Graduation year
+Then ask:
+Did you attend or complete graduate school, including MBA, master's, JD, PhD, or another advanced degree?
+- Yes
+- No
+Only if Yes, show:
+- Graduate school
+- Degree type: MBA, Master's, JD, PhD, Other
+- Field / concentration
+- Graduation year
+If No, keep the graduate school section hidden completely.
+14. Student Dashboard
+/student/dashboard
+The student dashboard should feel like a modern control center for credibility and opportunity. It 
+should show what the student has completed, what is pending, and which chats are worth applying to 
+next.
+Cernova Modern Frontend Design + Build Spec
+Dashboard modules
+Module Purpose
+Greeting / status Good evening, Kenshin. Your profile is 82% complete.
+Metric cards Verified Profile Score, Reliability Score, relevant Q-Score, 
+applications, upcoming chats
+Recommended chats Relevant chats based on career interests and Q-Score 
+category
+Profile completion Checklist for missing profile items
+Applications Submitted, accepted, waitlisted, rejected
+Q-Score retake Shows next available retake and improvement history
+Verification status Projects/certifications/transcript review status
+Reliability panel Recent attendance/check-in history
+Visual direction
+ Mercury-style dashboard clarity.
+ Ramp-style modules and review cards.
+ Linear-style sidebar and quick actions.
+ Use modern rounded cards with clear primary actions.
+15. Student Profile
+/students/[id] and /student/profile
+The student profile should feel like a premium talent dossier or portfolio, not a social media profile and 
+not a resume PDF. It should be visually modern, rounded, and credibility-first.
+Profile header
+ Profile photo, name, career path, short pitch.
+ School visibility state: School hidden until chat completion.
+ Primary credibility row: Reliability Score, relevant Q-Score, Verified GPA, Verified Coursework.
+ Badges: Student-Athlete, Leadership, Certification Verified, Project Verified, Interview Ready.
+Tabs
+ Overview
+ Resume
+ Projects
+ Certifications
+ Q-Score
+ Reliability
+Overview tab layout
+Area Content
+Left/main Short pitch, top projects, certifications, career interests, 
+relevant coursework
+Right rail Credibility summary: Reliability, Q-Score, Verified GPA, 
+coursework, top project, top certification
+Cernova Modern Frontend Design + Build Spec
+Area Content
+Bottom Experience, leadership, athletics, volunteering, languages
+School hiding rule
+Important: Before chat completion, school should never be the dominant profile signal. If hidden, 
+show a calm pill: "School hidden until chat completion." The first visible signals should be 
+credibility, Q-Score, reliability, projects, coursework, certifications, and fit.
+16. Professional Dashboard
+/pro/dashboard
+The professional dashboard should feel like a modern talent-scout workspace. It should help 
+professionals host chats, review applicants, save students, write notes, create referrals, and schedule 
+follow-ups.
+Module Purpose
+Metric strip Chats hosted, upcoming chats, applicants to review, 
+students saved, referrals sent, follow-ups created
+Upcoming chats Next sessions with attendee status and check-in state
+Applicants to review High-priority review queue
+Talent Watchlist Saved students with score/reliability movement
+Private notes Recent notes and reminders
+Referral queue Students ready to refer or referrals awaiting response
+Create chat CTA Primary action for professionals
+17. Applicant Review Page
+/pro/chats/[id]/applicants
+This should be one of the most polished pages in the app. It should feel like a high-end review 
+workspace, almost like a CRM/deal review interface for talent.
+Layout
+<ApplicantReviewPage>
+  <ApplicantList />          // left
+  <ApplicantProfileSnapshot /> // center
+  <DecisionPanel />          // right sticky panel
+</ApplicantReviewPage>
+Applicant list card
+ Student name and career path.
+ Reliability Score.
+ Relevant Q-Score and tier.
+ Verified GPA.
+ Top project and top certification.
+Cernova Modern Frontend Design + Build Spec
+ Student-athlete / leadership badges.
+ School hidden state.
+ Application time and fit signal.
+Decision panel actions
+ Accept
+ Waitlist
+ Decline
+ Add to Talent Watchlist
+ Write Private Note
+ Refer to Professional
+ Invite to Follow-Up Chat
+Interaction details
+ Applicant row hover should be smooth and subtle.
+ Selected applicant should have a soft blue active state.
+ Decision panel should remain sticky on desktop.
+ On mobile, decision panel becomes a bottom sheet.
+ Private notes should save inline without a page reload.
+ Add to Watchlist should provide immediate confirmation.
+18. Chat Creation Flow
+/pro/chats/new
+The chat creation flow should be a guided multi-step form with a live preview card. It should be quick 
+enough for a busy professional to complete in a few minutes.
+Steps
+28. Chat basics: title, industry/category, career path.
+29. Date and time: date, time, duration.
+30. Format and location: in person or virtual, location, location visibility.
+31. Spots and selection: max students, unlimited spots toggle, handpick or first come first served.
+32. Eligibility filters: career path, Q-Score category, alum-school filter, high school filter.
+33. Description and preparation: short description, what students should prepare, follow-up/referral 
+possibility.
+34. Review and publish.
+Live preview
+ Show exactly how the chat will appear to students.
+ Preview should update as fields are completed.
+ Display location visibility clearly: Public or Hidden until accepted.
+ Highlight Q-Score category and spot count.
+Cernova Modern Frontend Design + Build Spec
+19. Talent Watchlist and Referrals
+/pro/watchlist
+The Talent Watchlist should feel like a clean CRM for promising students. It should help professionals 
+track students over time and follow up when relevant.
+Column / field Purpose
+Student Name, career path, profile photo
+Reliability Professional trust signal
+Relevant Q-Score Career-specific readiness
+Last interaction Last chat or review date
+Private note Professional-only note summary
+Referral status Not referred, drafted, sent, accepted
+Follow-up status None, invited, scheduled, completed
+/pro/referrals/new
+ Select student.
+ Select receiving professional.
+ Write short note.
+ Explain why the student is worth meeting.
+ Add suggested reason for connection.
+ Optionally include Q-Score and project highlights.
+ Send referral.
+20. Q-Score and Reliability Pages
+/student/q-scores
+The Q-Score page should feel like a modern analytics page. It should show growth, readiness, and 
+category-specific strengths without making the product feel like a game.
+Section Content
+Top summary Current highest/relevant Q-Score, tier, last updated, retake 
+availability
+Category cards Investment Banking, Asset Management, Private Equity, 
+Quant Finance, Wealth Management, Corporate Finance, 
+Sales & Trading
+History chart Score over time and improvement trend
+Breakdown Field-specific categories such as accounting, valuation, 
+markets, Python, statistics, communication
+Retake panel Next available retake, attempt history, improvement 
+suggestions
+/student/reliability
+ Primary Reliability Score card.
+ Completed chats.
+ No-shows and late cancellations.
+ Check-in history.
+Cernova Modern Frontend Design + Build Spec
+ Timeline of attendance events.
+ Explanation of how reliability affects ranking and trust.
+ Keep tone professional and constructive, not punitive.
+21. Admin Dashboard
+/admin
+Admin should use a modern review-queue interface. It should be functional, calm, and easy to scan.
+Admin area What it handles
+Flagged students Suspicious uploads, profile issues, reports
+Flagged professionals Suspicious company email, unclear role/title, domain 
+mismatch
+Transcript review GPA/coursework extraction issues, unclear documents
+Certification review Potentially edited or mismatched certificates
+Abuse and safety reports Unsafe location, no-show disputes, conduct issues
+Domain management School email domains and company domains
+Metrics Chat completion, no-shows, repeat professionals, referrals, 
+interviews
+Admin style
+ Ramp/Carta-style data panels.
+ Rounded review queue containers.
+ Status pills for Needs Review, Verified, Rejected, Suspicious.
+ Clear decision buttons: Approve, Request Info, Reject, Escalate.
+22. Notifications and Search
+/notifications
+ Group by Today, This Week, Earlier.
+ Notification types: new relevant coffee chat, application accepted/rejected, waitlist movement, 
+location revealed, chat reminder, check-in reminder, feedback reminder, Q-Score retake available, 
+project/certification verified, professional referral received.
+ Unread state should use a soft blue dot or left border.
+ Avoid social-media chaos; keep notifications professional and calm.
+/search and command palette
+ Use Linear-style command search.
+ Search chats, professionals, saved students, referrals, settings, and help items.
+ Keyboard shortcut: Cmd/Ctrl + K.
+ Results should be grouped by type.
+Cernova Modern Frontend Design + Build Spec
+23. Responsive Behavior
+Breakpoint Behavior
+Desktop Full nav, sidebars visible, multi-column dashboards, 
+applicant review in 3 columns
+Tablet Two-column layouts, sidebars may collapse, filters become 
+drawers
+Mobile Single column, sticky bottom actions, horizontal scroll for 
+metrics, dashboard cards stacked
+Mobile rules
+ Top nav becomes compact with menu drawer.
+ Filter rail becomes a filter drawer.
+ Decision panel becomes a bottom sheet.
+ Tables convert into stacked cards.
+ Metric strips scroll horizontally.
+ Upload flows remain single-column and easy to complete.
+24. Interaction, Motion, and States
+Motion
+ Use subtle transitions only: 120ms-220ms.
+ Hover lift for cards: translateY(-2px).
+ Buttons should have clear hover and active states.
+ Modals/drawers should fade and scale slightly.
+ Avoid flashy animations and large parallax effects.
+States to build
+State Examples
+Loading Skeleton cards, not spinners everywhere
+Empty No applicants yet, no projects uploaded, no chats available
+Success Application submitted, verification complete, student added 
+to Watchlist
+Warning Transcript needs confirmation, chat starts soon, profile 
+incomplete
+Error Upload failed, verification issue, missing required fields
+Disabled Apply disabled until profile is complete enough
+25. Accessibility and Trust Details
+ Use strong contrast for text and buttons.
+ All buttons and form fields need focus states.
+ All uploads need clear labels and privacy explanations.
+ Use semantic headings and accessible form labels.
+ Do not rely only on color for statuses; include text labels.
+ Support keyboard navigation in dashboards, applicant review, and command search.
+Cernova Modern Frontend Design + Build Spec
+ Use clear error messages with next steps.
+26. Demo Data for Codex
+Students
+Student Career path Signals
+Kenshin M. Asset Management / Quant Finance Reliability 98, IB Q-Score 84, Interview 
+Ready, Verified GPA, Student-Athlete, 
+Volatility Forecasting Project
+Maya R. Investment Banking Reliability 96, IB Q-Score 79, Strong, 
+DCF Model, Wall Street Prep
+Daniel K. Wealth Management Reliability 100, WM Q-Score 82, 
+Interview Ready, Client Portfolio 
+Review, Excel Modeling
+Aisha T. Quant Finance Reliability 94, Quant Q-Score 88, 
+Exceptional, Time Series Volatility 
+Model, Python for Finance
+Professionals
+Professional Role Preferences
+Sarah M. Portfolio Analyst, Boston Asset 
+Management Firm
+Open to follow-ups, selective referrals
+Michael R. Investment Banking Associate, 
+Boutique Investment Bank
+Open to follow-ups and referrals
+Priya S. Private Equity VP, Lower Middle 
+Market PE Fund
+Selective follow-ups, open to referrals
+James T. Municipal Bond Analyst, Public Finance 
+Advisory Firm
+Open to follow-ups, no referrals
+Coffee chats
+Chat Format Details
+Asset Management Coffee Chat Small group 5 spots, location hidden until accepted, 
+Asset Management Q-Score
+Breaking Into Boutique Investment 
+Banking
+1-on-1 2 spots, location hidden until accepted, 
+Investment Banking Q-Score
+Quant Finance Office Hours Virtual Unlimited spots, Quant Finance Q-
+Score
+Municipal Bonds and Public Finance Small group 6 spots, public location, Fixed Income / 
+Wealth Management Q-Score
+27. Implementation Priority
+35. Design tokens and shared component system.
+36. Public AppShell, TopNav, Footer, and homepage.
+37. Coffee chat feed and chat detail pages.
+38. Student onboarding.
+39. Professional onboarding.
+40.Student dashboard and student profile.
+41. Professional dashboard.
+Cernova Modern Frontend Design + Build Spec
+42. Applicant review page.
+43. Chat creation flow.
+44.Talent Watchlist and referral flow.
+45. Q-Score and reliability pages.
+46. Admin dashboard and verification queues.
+47. Notifications and command search.
+48. Responsive/mobile polish.
+28. Full Codex Prompt
+Paste the following into Codex as the primary build brief.
+Build a complete Next.js + React + Tailwind frontend for Cernova, a credibility-first talent discovery platform for 
+overlooked students and professionals. Use a modern premium product UI direction, not a newspaper/editorial style.
+Cernova should feel like a modern premium product for ambitious students and professionals - clean, rounded, 
+polished, and high-trust. The interface should combine the clarity of Mercury and Ramp, the polish of Linear and 
+Vercel, and the landing-page quality of Stripe. It should not feel like a newspaper, a job board, LinkedIn, Handshake, or 
+a generic social network.
+Visual direction:
+- Modern SaaS/fintech UI
+- Rounded cards and panels
+- Clean white and cool-gray surfaces
+- Soft blue primary accent
+- Optional violet secondary accent
+- Subtle shadows
+- Fewer borders and hard rectangles
+- More whitespace
+- Product preview cards in the homepage hero
+- Clean sans-serif typography
+- Monospace numbers for scores and metrics
+Use these design tokens:
+--bg: #f7f8fb;
+--bg-soft: #f3f5f9;
+--surface: #ffffff;
+--surface-2: #f9fafc;
+--text: #0f1728;
+--text-muted: #5b6475;
+--border: rgba(15, 23, 40, 0.08);
+--primary: #2563eb;
+--primary-dark: #1d4ed8;
+--primary-soft: #dbeafe;
+--accent: #7c3aed;
+--accent-soft: #ede9fe;
+--success: #16a34a;
+--warning: #d97706;
+--danger: #dc2626;
+Typography:
+Cernova Modern Frontend Design + Build Spec
+- UI/body: Inter or Geist
+- Display headlines: Geist, Inter Display, or Plus Jakarta Sans
+- Numbers/scores: JetBrains Mono or IBM Plex Mono
+Build these shared components:
+AppShell, DashboardShell, TopNav, Sidebar, DashboardTopBar, Footer, MetricCard, MetricStrip, ScoreBadge, 
+VerificationPill, StatusPill, ChatPostCard, StudentProfileCard, ProfessionalCard, DataPanel, ReviewQueue, 
+UploadDropzone, ProgressRail, DecisionPanel, PrivateNotePanel, ReferralCard, TalentWatchlistTable, QScoreCard, 
+ReliabilityTimeline, NotificationRow, EmptyState, CommandSearch.
+Routes to build:
+/, /about, /students, /professionals, /founding-professionals, /q-score, /credibility, /chats, /chats/[id], /chats/[id]/apply, 
+/onboarding/student, /onboarding/professional, /student/dashboard, /student/profile, /student/q-scores, 
+/student/reliability, /student/applications, /student/settings, /students/[id], /pro/dashboard, /pro/chats/new, 
+/pro/chats/[id], /pro/chats/[id]/applicants, /pro/watchlist, /pro/referrals, /pro/referrals/new, /pro/notes, /pro/settings, 
+/professionals/[id], /admin, /admin/verifications, /admin/reports, /admin/domains, /admin/metrics, /notifications, 
+/search.
+Homepage:
+- Build a modern product landing page with sticky TopNav.
+- Hero headline: Show what you can do before where you come from.
+- Subheadline: Cernova helps ambitious students prove credibility through verified profiles, Q-Scores, projects, 
+certifications, and real professional conversations.
+- Primary CTA: Join as Student.
+- Secondary CTA: Become a Founding Professional.
+- Right side hero visual: floating UI cards showing student credibility, Q-Score, Reliability, Verified GPA, Student-Athlete 
+badge, and an open coffee chat.
+- Add trust metrics: Verified Students 300, Founding Professionals 50, Completed Chats 100, Average Reliability 96, 
+Talent Watchlists 10, Referrals Sent 10.
+- Sections: How it works, Credibility system preview, Coffee chat preview, For students, For professionals, 
+Q-Score/reliability, Founding professional CTA.
+Student profile:
+- Make it a premium talent dossier/portfolio, not a social media profile.
+- Include tabs: Overview, Resume, Projects, Certifications, Q-Score, Reliability.
+- Keep school hidden before chat completion with a pill: School hidden until chat completion.
+- Highlight Reliability Score, relevant Q-Score, Verified GPA, Verified Coursework, top projects, certifications, student-
+athlete badge, leadership badges, short pitch, and career interests.
+Professional dashboard:
+- Modern talent-scout workspace.
+- Include metric cards for Chats Hosted, Upcoming Chats, Applicants to Review, Students Saved, Referrals Sent, Follow-
+Ups Created.
+- Include Upcoming Chats, New Applicants, Talent Watchlist, Private Notes, Referral Queue, Suggested Follow-Ups, and 
+Create Chat CTA.
+Applicant review page:
+- Layout: applicant list left, selected applicant snapshot center, sticky decision panel right.
+- Applicant cards must emphasize Reliability, relevant Q-Score, Verified GPA, top project, top certification, badges, and 
+school-hidden state.
+- Decision actions: Accept, Waitlist, Decline, Add to Talent Watchlist, Write Private Note, Refer to Professional, Invite to 
+Follow-Up Chat.
+- On mobile, decision panel becomes a bottom sheet.
+Cernova Modern Frontend Design + Build Spec
+Student onboarding:
+- Guided stepper with progress rail.
+- Steps: account, school email verification, academics, resume upload, transcript upload, projects, certifications, 
+activities/athletics, profile photo/bio, review.
+- Transcript upload must clearly say transcript is used only to verify GPA and coursework and is not shown publicly.
+Professional onboarding:
+- Guided stepper.
+- Collect company email, company, title, industry, role, LinkedIn optional, undergrad school, graduate school question, 
+high school optional, areas open to helping with, referral/follow-up preferences.
+- Graduate school fields appear only if the user answers yes to attending/completing graduate school.
+Chat creation:
+- Multi-step form with live preview card.
+- Fields: title, industry/category, career path, date, time, duration, format, location, location visibility, max students, 
+unlimited spots toggle, selection mode, eligibility filters, alum-school filter, high school filter, required Q-Score category, 
+description, preparation, follow-up/referral possibility.
+Talent Watchlist:
+- CRM-like saved students page with filters, score columns, private notes, follow-up status, referral status, and quick 
+actions.
+Referrals:
+- New referral flow: select student, select receiving professional, short note, why student is worth meeting, suggested 
+reason for connection, optional Q-Score/project highlights.
+Q-Score page:
+- Modern analytics page showing all Q-Scores, current score, tier, timestamp, history chart, breakdown, retake 
+availability, and improvement suggestions.
+Reliability page:
+- Professional trust signal page showing Reliability Score, completed chats, no-shows, late cancellations, check-in 
+history, timeline, and explanation.
+Admin:
+- Modern review queue for flagged students, flagged professionals, suspicious transcripts, certifications, abuse reports, 
+domains, no-show monitoring, and chat completion metrics.
+Responsive behavior:
+- Desktop uses sidebars and multi-column layouts.
+- Tablet collapses sidebars and filters as needed.
+- Mobile uses single-column layout, filter drawers, bottom-sheet decision panel, stacked cards, and horizontally 
+scrollable metric strips.
+Do not use old newspaper styling. Do not use hard rectangles everywhere. Prefer rounded cards, whitespace, clean 
+hierarchy, and modern product polish.
+29. Final Product Rule
+Final rule: Every screen should make Cernova feel more credible, more modern, and more 
+useful. If a component feels too boxy, too old-fashioned, too social-media-like, or too generic, 
+simplify it, soften it, and make credibility the center of the experience.
