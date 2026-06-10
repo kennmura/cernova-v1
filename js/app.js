@@ -632,8 +632,8 @@ function collectOnboardingPayload() {
   const role = App.onboardingType || 'student';
   const studentCareerSelect = document.getElementById('student-careers');
   const professionalCareerSelect = document.getElementById('professional-careers');
-  const studentCareers = studentCareerSelect ? Array.from(studentCareerSelect.selectedOptions).map(option => option.value) : [];
-  const professionalCareers = professionalCareerSelect ? Array.from(professionalCareerSelect.selectedOptions).map(option => option.value) : [];
+  const studentCareers = getSelectedValues(studentCareerSelect);
+  const professionalCareers = getSelectedValues(professionalCareerSelect);
   const hasGraduateSchool = document.getElementById('pro-has-grad')?.checked || false;
   const base = {
     role,
@@ -670,6 +670,15 @@ function collectOnboardingPayload() {
   };
 }
 
+function getSelectedValues(select) {
+  if (!select) return [];
+  return Array.from(select.options)
+    .filter(option => option.selected)
+    .map(option => option.value || option.textContent)
+    .map(value => String(value).trim())
+    .filter(Boolean);
+}
+
 function enableClickToToggleMultiSelect(selectId) {
   const select = document.getElementById(selectId);
   if (!select) return;
@@ -687,10 +696,46 @@ function enableClickToToggleMultiSelect(selectId) {
   });
 }
 
+function enhanceMultiSelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select || select.dataset.enhanced === 'true') return;
+
+  select.dataset.enhanced = 'true';
+  select.classList.add('multi-select-source');
+
+  const grid = document.createElement('div');
+  grid.className = 'multi-choice-grid';
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', select.getAttribute('aria-label') || 'Select options');
+
+  Array.from(select.options).forEach(option => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'multi-choice-option';
+    button.textContent = option.textContent;
+    button.setAttribute('aria-pressed', option.selected ? 'true' : 'false');
+    button.classList.toggle('is-selected', option.selected);
+
+    button.addEventListener('click', () => {
+      option.selected = !option.selected;
+      button.classList.toggle('is-selected', option.selected);
+      button.setAttribute('aria-pressed', option.selected ? 'true' : 'false');
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    grid.appendChild(button);
+  });
+
+  select.insertAdjacentElement('afterend', grid);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   enableClickToToggleMultiSelect("wl-interest");
   enableClickToToggleMultiSelect("student-careers");
   enableClickToToggleMultiSelect("professional-careers");
+  enhanceMultiSelect("wl-interest");
+  enhanceMultiSelect("student-careers");
+  enhanceMultiSelect("professional-careers");
 });
 
 function toggleProfessionalGraduateFields() {

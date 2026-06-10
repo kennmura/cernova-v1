@@ -53,8 +53,10 @@ function validEmail(email) {
 }
 
 function listFrom(value) {
-  const raw = Array.isArray(value) ? value : String(value || "").split(",");
-  return raw.map(item => String(item).trim()).filter(Boolean);
+  const raw = Array.isArray(value)
+    ? value.flatMap(item => String(item || "").split(","))
+    : String(value || "").split(",");
+  return [...new Set(raw.map(item => String(item).trim()).filter(Boolean))];
 }
 
 function hashPassword(password) {
@@ -716,7 +718,7 @@ async function handleApi(req, res, url) {
 if (method === "POST" && pathname === "/api/waitlist") {
   const name = String(body.name || "").trim();
   const email = normalizeEmail(body.email);
-  const careerSelections = listFrom(body.interests || body.interest);
+  const careerSelections = listFrom(body.interests || body.careerSelections || body.careerInterest || body.interest);
   const accountType = body.type === "professional" ? "professional" : "student";
   const schoolOrCompany = String(body.org || "").trim();
   const careerInterest = careerSelections.join(", ");

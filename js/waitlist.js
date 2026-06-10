@@ -1,7 +1,7 @@
 // ============================
-// CERNOVA — WAITLIST → GOOGLE SHEET
+// CERNOVA WAITLIST
 // ============================
-// Each signup is sent to the Cernova backend and persisted in data/cernova.json.
+// Each signup is sent to the Cernova backend, which writes to Supabase when configured.
 
 const Waitlist = {
   _type: 'student',
@@ -40,7 +40,7 @@ async function submitWaitlist() {
   const email = document.getElementById('wl-email').value.trim();
   const org = document.getElementById('wl-org').value.trim();
   const interestSelect = document.getElementById('wl-interest');
-  const interests = Array.from(interestSelect.selectedOptions).map(option => option.value);
+  const interests = getSelectedValues(interestSelect);
   const type = Waitlist._type || 'student';
 
   if (!name || !email) {
@@ -69,7 +69,7 @@ async function submitWaitlist() {
 
     closeModal('waitlist-modal');
     showToast('Successfully joined the waitlist!', 'success');
-    
+
     document.getElementById('wl-name').value = '';
     document.getElementById('wl-email').value = '';
     document.getElementById('wl-org').value = '';
