@@ -670,6 +670,29 @@ function collectOnboardingPayload() {
   };
 }
 
+function enableClickToToggleMultiSelect(selectId) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+
+  select.addEventListener("mousedown", event => {
+    const option = event.target;
+
+    if (option.tagName !== "OPTION") return;
+
+    event.preventDefault();
+
+    option.selected = !option.selected;
+
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  enableClickToToggleMultiSelect("wl-interest");
+  enableClickToToggleMultiSelect("student-careers");
+  enableClickToToggleMultiSelect("professional-careers");
+});
+
 function toggleProfessionalGraduateFields() {
   const hasGraduateSchool = document.getElementById('pro-has-grad')?.checked || false;
   const fields = document.getElementById('pro-grad-fields');

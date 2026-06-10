@@ -1,13 +1,28 @@
+require("dotenv").config();
+
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const { createClient } = require("@supabase/supabase-js");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const DATA_DIR = path.join(ROOT, "data");
 const DB_FILE = process.env.CERNOVA_DB || path.join(DATA_DIR, "cernova.json");
 const BODY_LIMIT = 1024 * 1024;
+
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_KEY =
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+const supabase =
+  SUPABASE_URL && SUPABASE_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
+console.log("Supabase configured:", Boolean(supabase));
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -698,32 +713,109 @@ async function handleApi(req, res, url) {
     return;
   }
 
-  if (method === "POST" && pathname === "/api/waitlist") {
-    const result = withDb(db => {
-      const name = String(body.name || "").trim();
-      const email = normalizeEmail(body.email);
-      const careerSelections = listFrom(body.interests || body.interest);
-      if (!name || !validEmail(email)) return { status: 400, payload: { ok: false, error: "Name and valid email are required" } };
-      if (db.waitlist.some(entry => normalizeEmail(entry.email) === email)) {
-        return { status: 409, payload: { ok: false, error: "duplicate" } };
-      }
-      const entry = {
-        id: makeId("wait"),
-        count: db.waitlist.length + 1,
-        name,
-        email,
-        accountType: body.type === "professional" ? "professional" : "student",
-        schoolOrCompany: String(body.org || "").trim(),
-        careerSelections,
-        careerInterest: careerSelections.join(", "),
-        createdAt: now()
-      };
-      db.waitlist.push(entry);
-      return { status: 201, payload: { ok: true, count: entry.count, entry } };
+if (method === "POST" && pathname === "/api/waitlist") {
+  const name = String(body.name || "").trim();
+  const email = normalizeEmail(body.email);
+  const careerSelections = listFrom(body.interests || body.interest);
+  const accountType = body.type === "professional" ? "professional" : "student";
+  const schoolOrCompany = String(body.org || "").trim();
+  const careerInterest = careerSelections.join(", ");
+
+  if (!name || !validEmail(email)) {
+    sendJson(res, 400, {
+      ok: false,
+      error: "Name and valid email are required"
     });
-    sendJson(res, result.status, result.payload);
     return;
   }
+
+  // If Supabase is configured, save the waitlist entry there.
+  if (supabase) {
+    const { error: insertError } = await supabase
+      .from("waitlist_entries")
+      .insert({
+        name,
+        email,
+        account_type: accountType,
+        school_or_company: schoolOrCompany,
+        career_selections: careerSelections,
+        career_interest: careerInterest
+      });
+
+    if (insertError) {
+      if (insertError.code === "23505") {
+        sendJson(res, 409, {
+          ok: false,
+          error: "duplicate"
+        });
+        return;
+      }
+
+      sendJson(res, 500, {
+        ok: false,
+        error: "Database insert failed",
+        details: insertError.message
+      });
+      return;
+    }
+
+    sendJson(res, 201, {
+      ok: true,
+      count: null,
+      entry: {
+        id: null,
+        count: null,
+        name,
+        email,
+        accountType,
+        schoolOrCompany,
+        careerSelections,
+        careerInterest,
+        createdAt: now()
+      }
+    });
+    return;
+  }
+
+  // Fallback: if Supabase is not configured, save to local JSON.
+  const result = withDb(db => {
+    if (db.waitlist.some(entry => normalizeEmail(entry.email) === email)) {
+      return {
+        status: 409,
+        payload: {
+          ok: false,
+          error: "duplicate"
+        }
+      };
+    }
+
+    const entry = {
+      id: makeId("wait"),
+      count: db.waitlist.length + 1,
+      name,
+      email,
+      accountType,
+      schoolOrCompany,
+      careerSelections,
+      careerInterest,
+      createdAt: now()
+    };
+
+    db.waitlist.push(entry);
+
+    return {
+      status: 201,
+      payload: {
+        ok: true,
+        count: entry.count,
+        entry
+      }
+    };
+  });
+
+  sendJson(res, result.status, result.payload);
+  return;
+}
 
   if (method === "POST" && pathname === "/api/auth/signup") {
     const result = withDb(db => {

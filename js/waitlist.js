@@ -68,8 +68,8 @@ async function submitWaitlist() {
     }
 
     closeModal('waitlist-modal');
-    showToast(`You're #${data.count} on the waitlist!`, 'success');
-
+    showToast('Successfully joined the waitlist!', 'success');
+    
     document.getElementById('wl-name').value = '';
     document.getElementById('wl-email').value = '';
     document.getElementById('wl-org').value = '';
