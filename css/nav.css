@@ -207,3 +207,160 @@
   color: var(--slate);
   font-size: 15px;
 }
+
+@media (max-width: 1100px) {
+  .nav-inner {
+    padding: 0 18px;
+  }
+
+  .nav-link {
+    padding: 0 10px;
+  }
+
+  .sidebar {
+    width: 208px;
+  }
+
+  .main-content {
+    margin-left: 208px;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-inner {
+    gap: 6px;
+  }
+
+  .nav-logo {
+    font-size: 24px;
+    margin-right: 4px;
+  }
+
+  .nav-links {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    flex: 0 0 auto;
+    font-size: 13px;
+    height: 38px;
+  }
+
+  .nav-right {
+    gap: 6px;
+  }
+
+  .nav-user-name {
+    display: none;
+  }
+
+  .nav-user {
+    padding: 4px;
+  }
+
+  .app-with-sidebar {
+    display: block;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: var(--nav-h);
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    max-width: 100vw;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar-section-label {
+    display: none;
+  }
+
+  .sidebar-link {
+    flex: 0 0 auto;
+    width: auto;
+    white-space: nowrap;
+    padding: 10px 12px;
+  }
+
+  .main-content {
+    margin-left: 0;
+    min-height: auto;
+    padding: 22px 18px 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-cta-group {
+    gap: 6px;
+  }
+
+  .nav-cta-group .btn {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .nav:not(.nav-landing) .nav-links {
+    display: none;
+  }
+
+  .nav-landing .nav-links {
+    display: none;
+  }
+
+  .nav-landing .nav-cta-group .btn-ghost {
+    display: none;
+  }
+
+  .nav-landing .nav-right {
+    flex: 0 0 auto;
+    max-width: calc(100vw - 120px);
+  }
+
+  .nav-landing .nav-cta-group {
+    max-width: 100%;
+  }
+
+  .nav-landing .nav-cta-group .btn-primary {
+    padding: 9px 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .nav-inner {
+    padding: 0 12px;
+  }
+
+  .nav-logo {
+    font-size: 22px;
+  }
+
+  .nav-cta-group .btn-ghost,
+  .nav-cta-group .btn-outline,
+  .nav-cta-group .btn-black {
+    display: none;
+  }
+
+  .nav-cta-group .btn-primary {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+}

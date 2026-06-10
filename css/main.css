@@ -52,6 +52,7 @@ body {
   color: var(--black);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 /* ---- UTILITY ---- */
@@ -399,3 +400,75 @@ body {
 .avatar-md { width: 48px; height: 48px; font-size: 18px; }
 .avatar-lg { width: 72px; height: 72px; font-size: 26px; }
 .avatar-xl { width: 100px; height: 100px; font-size: 36px; }
+
+@media (max-width: 900px) {
+  :root {
+    --nav-h: 64px;
+  }
+
+  .container {
+    padding: 0 18px;
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 12px 18px;
+    white-space: normal;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .btn-lg {
+    padding: 14px 22px;
+    font-size: 14px;
+  }
+
+  .card-pad {
+    padding: 20px;
+  }
+
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .modal {
+    max-width: none !important;
+    max-height: calc(100svh - 24px);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius) var(--radius);
+  }
+
+  .modal-header {
+    padding: 22px 20px 0;
+  }
+
+  .modal-body {
+    padding: 20px;
+  }
+
+  #toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .toast {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .form-input,
+  .form-select,
+  .form-textarea {
+    font-size: 16px;
+  }
+
+  .multi-choice-grid {
+    max-height: 156px;
+  }
+
+  .wl-type-row {
+    grid-template-columns: 1fr;
+  }
+}

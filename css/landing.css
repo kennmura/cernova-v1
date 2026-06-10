@@ -327,3 +327,127 @@
 .nav-landing .nav-logo { color: var(--white); }
 .nav-landing .nav-link { color: rgba(255,255,255,0.6); }
 .nav-landing .nav-link:hover { color: var(--white); background: rgba(255,255,255,0.08); }
+
+@media (max-width: 900px) {
+  .hero {
+    min-height: 100svh;
+  }
+
+  .hero-inner {
+    padding: 64px 18px 40px;
+  }
+
+  .hero-description {
+    font-size: 16px;
+    margin-bottom: 32px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-top: 48px;
+    padding-top: 28px;
+  }
+
+  .hero-stat {
+    max-width: none;
+    padding: 18px 16px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .hero-stat:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+
+  .how-section,
+  .features-section,
+  .cta-section {
+    padding: 72px 0;
+  }
+
+  .steps-grid,
+  .features-grid {
+    grid-template-columns: 1fr;
+    margin-top: 36px;
+  }
+
+  .feature-card-wide {
+    grid-column: span 1;
+  }
+
+  .feature-card-split {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+
+  .step-card,
+  .feature-card {
+    padding: 30px 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-inner {
+    padding-top: 48px;
+    max-width: 100%;
+  }
+
+  .hero-title {
+    font-size: clamp(52px, 18vw, 78px);
+  }
+
+  .hero-subtitle {
+    font-size: 30px;
+    margin-bottom: 20px;
+  }
+
+  .hero-cta,
+  .cta-split {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-cta .btn,
+  .cta-split .btn {
+    width: 100%;
+  }
+
+  .hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-stat {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .hero-stat:nth-last-child(-n+2) {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .hero-stat:last-child {
+    border-bottom: 0;
+  }
+
+  .hero-stat-num {
+    font-size: 44px;
+  }
+
+  .section-title {
+    font-size: clamp(34px, 13vw, 48px);
+  }
+
+  .section-desc,
+  .cta-section p {
+    font-size: 15px;
+  }
+
+  .schools-section {
+    padding: 56px 0;
+  }
+
+  .school-pill {
+    padding: 10px 20px;
+  }
+}
