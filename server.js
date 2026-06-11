@@ -630,6 +630,80 @@ function safeUser(user) {
   return safe;
 }
 
+function profileIdForSupabaseUser(role, id) {
+  return `${role === "professional" ? "pro" : "stu"}_${String(id || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 18)}`;
+}
+
+function supabaseSessionPayload(authUser, role, fallback = {}) {
+  const metadata = authUser && authUser.user_metadata ? authUser.user_metadata : {};
+  const profileId = metadata.profileId || profileIdForSupabaseUser(role, authUser && authUser.id);
+  const email = normalizeEmail(authUser && authUser.email);
+  const firstName = metadata.firstName || fallback.firstName || "";
+  const lastName = metadata.lastName || fallback.lastName || "";
+  const fullName = [firstName, lastName].filter(Boolean).join(" ") || metadata.name || email.split("@")[0];
+  const user = {
+    id: authUser && authUser.id,
+    role,
+    email,
+    emailVerified: Boolean(authUser && authUser.email_confirmed_at),
+    profileId,
+    createdAt: authUser && authUser.created_at,
+    provider: "supabase"
+  };
+
+  if (role === "student") {
+    return {
+      ok: true,
+      user,
+      profile: {
+        id: profileId,
+        name: fullName,
+        school: metadata.school || fallback.school || "",
+        schoolHidden: false,
+        careerInterests: listFrom(metadata.careerInterests || fallback.careerInterests),
+        reliabilityScore: 100,
+        verifiedProfileScore: 25,
+        verifiedGpa: metadata.verifiedGpa || "",
+        verifiedCoursework: listFrom(metadata.verifiedCoursework || []),
+        qScore: null,
+        certifications: listFrom(metadata.certifications || []),
+        projects: listFrom(metadata.projects || []),
+        badges: listFrom(metadata.badges || ["Profile Created"]),
+        shortBio: metadata.shortBio || fallback.shortBio || "",
+        resumeUploaded: false,
+        transcriptStatus: "self_reported"
+      }
+    };
+  }
+
+  return {
+    ok: true,
+    user,
+    profile: {
+      id: profileId,
+      name: fullName,
+      company: metadata.company || fallback.company || "",
+      title: metadata.title || fallback.title || "",
+      industry: metadata.industry || fallback.industry || "Finance",
+      roleCategory: metadata.roleCategory || fallback.roleCategory || "",
+      careerAreas: listFrom(metadata.careerAreas || fallback.careerAreas),
+      workLocation: metadata.workLocation || fallback.workLocation || "Boston, MA",
+      undergraduateSchool: metadata.undergraduateSchool || fallback.undergraduateSchool || "",
+      graduateSchool: metadata.graduateSchool || fallback.graduateSchool || "",
+      graduateDegree: metadata.graduateDegree || fallback.graduateDegree || "",
+      highSchool: metadata.highSchool || fallback.highSchool || "",
+      openToReferrals: Boolean(metadata.openToReferrals || fallback.openToReferrals),
+      openToFollowups: metadata.openToFollowups !== undefined ? Boolean(metadata.openToFollowups) : Boolean(fallback.openToFollowups),
+      foundingProfessional: Boolean(metadata.foundingProfessional || fallback.foundingProfessional),
+      reliabilityScore: 100,
+      chatsHosted: 0,
+      studentsHelped: 0,
+      status: "needs_review",
+      badges: listFrom(metadata.badges || ["Profile Created"])
+    }
+  };
+}
+
 function sessionPayload(db, user) {
   const profile = user.role === "student"
     ? publicStudent(findStudent(db, user.profileId), { revealSchool: true })
@@ -820,10 +894,56 @@ if (method === "POST" && pathname === "/api/waitlist") {
 }
 
   if (method === "POST" && pathname === "/api/auth/signup") {
+    const email = normalizeEmail(body.email);
+    const role = body.role === "professional" ? "professional" : "student";
+    if (!validEmail(email)) {
+      sendJson(res, 400, { ok: false, error: "Valid email is required" });
+      return;
+    }
+    if (supabase) {
+      const profileId = profileIdForSupabaseUser(role, email);
+      const metadata = {
+        provider: "supabase",
+        role,
+        profileId,
+        firstName: String(body.firstName || "").trim(),
+        lastName: String(body.lastName || "").trim(),
+        school: String(body.school || "").trim(),
+        major: String(body.major || "").trim(),
+        graduationYear: String(body.graduationYear || "").trim(),
+        location: String(body.location || "Boston, MA").trim(),
+        careerInterests: listFrom(body.careerInterests || body.careerInterest),
+        shortBio: String(body.shortBio || "").trim(),
+        company: String(body.company || "").trim(),
+        title: String(body.title || "").trim(),
+        industry: String(body.industry || "Finance").trim(),
+        roleCategory: String(body.roleCategory || "").trim(),
+        careerAreas: listFrom(body.careerAreas || body.roleCategory),
+        workLocation: String(body.workLocation || "Boston, MA").trim(),
+        undergraduateSchool: String(body.undergraduateSchool || "").trim(),
+        graduateSchool: body.attendedGraduateSchool ? String(body.graduateSchool || "").trim() : "",
+        graduateDegree: body.attendedGraduateSchool ? String(body.graduateDegree || "").trim() : "",
+        highSchool: String(body.highSchool || "").trim(),
+        openToReferrals: Boolean(body.openToReferrals),
+        openToFollowups: Boolean(body.openToFollowups)
+      };
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password: String(body.password || ""),
+        options: { data: metadata }
+      });
+
+      if (signUpError) {
+        const status = /registered|exists|duplicate/i.test(signUpError.message) ? 409 : 400;
+        sendJson(res, status, { ok: false, error: signUpError.message });
+        return;
+      }
+
+      sendJson(res, 201, supabaseSessionPayload(data.user, role, metadata));
+      return;
+    }
+
     const result = withDb(db => {
-      const email = normalizeEmail(body.email);
-      const role = body.role === "professional" ? "professional" : "student";
-      if (!validEmail(email)) return { status: 400, payload: { ok: false, error: "Valid email is required" } };
       if (db.users.some(user => normalizeEmail(user.email) === email)) {
         return { status: 409, payload: { ok: false, error: "Email already exists" } };
       }
@@ -903,10 +1023,31 @@ if (method === "POST" && pathname === "/api/waitlist") {
   }
 
   if (method === "POST" && pathname === "/api/auth/login") {
+    const email = normalizeEmail(body.email);
+    const role = body.role === "professional" ? "professional" : "student";
+    if (!validEmail(email)) {
+      sendJson(res, 400, { ok: false, error: "Valid email is required" });
+      return;
+    }
+    if (supabase) {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password: String(body.password || "")
+      });
+
+      if (signInError) {
+        sendJson(res, 401, { ok: false, error: signInError.message || "Invalid credentials" });
+        return;
+      }
+
+      const userRole = data.user && data.user.user_metadata && data.user.user_metadata.role
+        ? data.user.user_metadata.role
+        : role;
+      sendJson(res, 200, supabaseSessionPayload(data.user, userRole));
+      return;
+    }
+
     const result = withDb(db => {
-      const email = normalizeEmail(body.email);
-      const role = body.role === "professional" ? "professional" : "student";
-      if (!validEmail(email)) return { status: 400, payload: { ok: false, error: "Valid email is required" } };
       let user = db.users.find(item => normalizeEmail(item.email) === email);
       if (user && user.passwordHash && body.password && !verifyPassword(body.password, user.passwordHash)) {
         return { status: 401, payload: { ok: false, error: "Invalid credentials" } };
